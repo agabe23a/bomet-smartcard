@@ -3,64 +3,218 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Agabe Ngeywo</title>
-
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="SmartCard — Multi-user NFC & QR Digital Identity, Live Queues, Circles, Wi-Fi Pass & Workflow Hub.">
+    <meta name="theme-color" content="#0b5d2a">
+    <meta property="og:type" content="profile">
+    <meta property="og:title" content="SmartCard | Digital Identity & Workflow Hub">
+    <meta property="og:description" content="Tap, connect, exchange contacts, join circles, grab a queue ticket, or connect to Wi-Fi.">
+    <meta property="og:image" content="profile.jpg">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="apple-touch-icon" href="profile.jpg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>SmartCard — Public Card</title>
+    <link rel="stylesheet" href="css/app.css">
 </head>
-<div class="container">
+<body>
 
-    <div class="card">
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SmartCard</span>
+        <span class="brand-badge" id="activeModeBadge">Networking</span>
+    </a>
 
-        <img src="profile.jpg" alt="Profile" class="profile">
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link active">Card</a>
+        <a href="circles.html" class="nav-link">Circles &amp; Team</a>
+        <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
+        <a href="studio.html" class="nav-link">Studio</a>
+    </nav>
 
-        <h1>AGABE NGEYWO</h1>
-
-        <p class="role">
-            Innovator • Developer • Student Leader
-        </p>
-
-        <p class="bio">
-            Passionate about building smart digital systems and innovative tech solutions for education and society.
-        </p>
-
-        <div class="buttons">
-
-            <a href="https://wa.me/254111302860"
-               target="_blank"
-               class="btn whatsapp">
-                WhatsApp
-            </a>
-
-            <a href="tel:+254111302860"
-               class="btn call">
-                Call Me
-            </a>
-
-            <a href="mailto:agabe4013@gmail.com"
-               class="btn email">
-                Send Email
-            </a>
-
-            <a href="https://facebook.com/agabengeywo/"
-               target="_blank"
-               class="btn facebook">
-                Facebook
-            </a>
-
-            <a href="agabe-contact.vcf"
-               download
-               class="btn save">
-                Save My Contact
-            </a>
-
-        <p class="footer">
-            Built with 💚 by Agabe
-        </p>
-        </div>
-
+    <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <button type="button" id="openQrBtn" class="icon-pill" title="Offline & Online QR Exchange" aria-label="Show QR Code">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3M21 21v.01M12 7v3a2 2 0 0 1-2 2H7M3 12h.01M12 3h.01M12 16v.01M16 12h1M21 12v.01M12 21v-1"/></svg>
+        </button>
     </div>
+</header>
 
+<main class="workspace">
+    <div class="container">
+        <article class="card" aria-label="Digital SmartCard">
+            <!-- Availability + Language Switcher -->
+            <div class="card-status-row">
+                <span class="live-pill">
+                    <span class="pulse" id="availabilityDot"></span>
+                    <span id="availabilityText">Available</span>
+                </span>
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <button type="button" class="lang-btn active" data-lang="en">EN</button>
+                    <button type="button" class="lang-btn" data-lang="sw">SW</button>
+                    <button type="button" class="lang-btn" data-lang="fr">FR</button>
+                </div>
+            </div>
+
+            <!-- Multi-Persona "Switch Hat" Bar -->
+            <div class="persona-bar" id="personaBar"></div>
+
+            <div class="avatar-wrap">
+                <img src="profile.jpg" alt="Profile photo" class="profile" width="118" height="118" loading="eager">
+                <button type="button" id="playVoiceBtn" class="voice-pill">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span id="voiceBtnLabel">Voice Intro</span>
+                </button>
+            </div>
+
+            <div class="name-row">
+                <h1 id="cardName">AGABE NGEYWO</h1>
+                <span id="verifiedBadge" class="verified-badge" title="Verified SmartCard Identity">✓</span>
+            </div>
+            <p class="role" id="cardRole"></p>
+            <p class="org"><span id="cardHandle"></span> • <span id="cardOrgName"></span></p>
+            <p class="bio" id="cardBio"></p>
+
+            <!-- Verified Credentials -->
+            <div class="cred-row" id="credRow"></div>
+
+            <!-- Privacy Shield -->
+            <div id="privacyBadge" class="privacy-banner" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span id="privacyText">Event Privacy Mode active — direct number hidden</span>
+            </div>
+
+            <!-- Dynamic Mode Panel (Business M-Pesa / Event Check-In / Digital Queue Ticket) -->
+            <div id="modePanel" class="mode-panel"></div>
+
+            <!-- Micro-Storefront & Live Noticeboard -->
+            <div id="noticePanel" class="widget-box" hidden>
+                <div class="widget-title" data-i18n="noticeHeading">Live Updates &amp; Offers</div>
+                <ul class="notice-list" id="noticeList"></ul>
+            </div>
+
+            <!-- Quick Slot Booking -->
+            <div id="slotsPanel" class="widget-box" hidden>
+                <div class="widget-title" id="slotsHeading">Book a Quick Slot</div>
+                <div class="chip-row" id="slotsChips"></div>
+            </div>
+
+            <!-- Instant Document / Portfolio Drop -->
+            <div id="docsPanel" class="widget-box" hidden>
+                <div class="widget-title" id="docsHeading">Documents &amp; Links</div>
+                <div class="chip-row" id="docsChips"></div>
+            </div>
+
+            <!-- Primary Actions -->
+            <div class="buttons">
+                <a id="btnWhatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn whatsapp" data-track="whatsapp">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                    <span data-i18n="whatsapp">WhatsApp Me</span>
+                </a>
+
+                <a id="btnCall" href="#" class="btn call" data-track="call">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                    <span data-i18n="call">Call Me</span>
+                </a>
+
+                <a id="btnEmail" href="#" class="btn email" data-track="email">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                    <span data-i18n="email">Send Email</span>
+                </a>
+
+                <button type="button" id="btnSaveVcf" class="btn save" data-track="save">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span data-i18n="save">Save My Contact (.vcf)</span>
+                </button>
+
+                <button type="button" id="openExchangeBtn" class="btn exchange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>
+                    <span data-i18n="exchange">Share Your Contact Back</span>
+                </button>
+
+                <div class="utility-row">
+                    <button type="button" id="copyPhoneBtn" class="btn utility">
+                        <span data-i18n="copy">Copy Number</span>
+                    </button>
+                    <a href="wifi.html" class="btn utility">
+                        <span data-i18n="wifi">Guest Wi-Fi</span>
+                    </a>
+                    <button type="button" id="shareReferralBtn" class="btn utility">
+                        <span>Refer &amp; Share</span>
+                    </button>
+                    <button type="button" id="openReviewBtn" class="btn utility">
+                        <span>Rate / Review</span>
+                    </button>
+                </div>
+            </div>
+
+            <p class="footer" id="whiteLabelFooter">Powered by <strong>SmartCard</strong> • Works Offline</p>
+        </article>
+    </div>
+</main>
+
+<!-- MODAL: TWO-WAY CONTACT EXCHANGE + SMART FOLLOW-UP -->
+<div id="exchangeModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Share Your Contact</h3>
+            <button type="button" class="close-modal" data-close="exchangeModal">&times;</button>
+        </div>
+        <p class="muted">We'll save your contact and generate an instant follow-up message.</p>
+        <form id="exchangeForm" class="form-grid">
+            <label class="full">Your Name <input type="text" id="leadName" placeholder="e.g. Faith Chebet" required></label>
+            <label class="full">Phone / WhatsApp <input type="tel" id="leadPhone" placeholder="+2547..." required></label>
+            <label class="full">Context / Note <input type="text" id="leadNote" placeholder="e.g. Met at Tech Expo"></label>
+            <button type="submit" class="btn whatsapp full">Send &amp; Save</button>
+        </form>
+    </div>
 </div>
-<script src="script.js"></script>
+
+<!-- MODAL: TAP-TO-REVIEW ROUTER -->
+<div id="reviewModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3>Rate Your Experience</h3>
+            <button type="button" class="close-modal" data-close="reviewModal">&times;</button>
+        </div>
+        <p class="muted">Tap a rating—5★ opens public reviews; lower ratings send private feedback directly to the owner.</p>
+        <div class="chip-row" style="justify-content:center; margin-bottom:14px;">
+            <button type="button" class="chip-btn review-star" data-stars="5">★★★★★ Great</button>
+            <button type="button" class="chip-btn review-star" data-stars="4">★★★★☆ Good</button>
+            <button type="button" class="chip-btn review-star" data-stars="3">★★★☆☆ Needs Work</button>
+        </div>
+        <form id="privateFeedbackForm" class="form-grid" hidden>
+            <label class="full">Private Feedback for Owner
+                <textarea id="feedbackText" rows="2" placeholder="Tell us how we can improve..."></textarea>
+            </label>
+            <button type="submit" class="btn save full">Send Private Feedback</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: OFFLINE & ONLINE QR EXCHANGE -->
+<div id="qrModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3>Scan SmartCard QR</h3>
+            <button type="button" class="close-modal" data-close="qrModal">&times;</button>
+        </div>
+        <p class="muted">Includes offline vCard QR mode for zero-data face-to-face sharing.</p>
+        <div class="qr-frame">
+            <img id="qrImage" alt="SmartCard QR Code" width="220" height="220">
+        </div>
+        <div class="utility-row" style="margin-bottom:10px;">
+            <button type="button" id="qrModeLinkBtn" class="mini-btn">Card URL QR</button>
+            <button type="button" id="qrModeOfflineBtn" class="mini-btn">Offline vCard QR</button>
+        </div>
+        <p class="qr-url" id="qrUrlText"></p>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/card.js"></script>
 </body>
 </html>

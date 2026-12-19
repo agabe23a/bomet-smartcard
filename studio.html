@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>SmartCard Studio — Analytics, Teams &amp; Premium</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SmartCard</span>
+        <span class="brand-badge" id="planBadge">PRO</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Card</a>
+        <a href="circles.html" class="nav-link">Circles &amp; Team</a>
+        <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
+        <a href="studio.html" class="nav-link active">Studio</a>
+    </nav>
+
+    <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+    </div>
+</header>
+
+<main class="workspace">
+    <div class="page-shell">
+        <div class="page-hero">
+            <h1>SmartCard Studio</h1>
+            <p class="muted">Control live NFC modes, digital queues, analytics, team personas, CRM follow-ups, and cloud backend.</p>
+        </div>
+
+        <div class="studio-grid">
+
+            <!-- 1. Mode, Status & Privacy -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>1. Mode, Status &amp; Privacy</h2>
+                    <span class="tag">Live Control</span>
+                </div>
+                <div class="mode-selector">
+                    <button type="button" class="mode-option" data-mode="networking"><strong>Networking</strong><span>Profile</span></button>
+                    <button type="button" class="mode-option" data-mode="business"><strong>Business</strong><span>M-Pesa</span></button>
+                    <button type="button" class="mode-option" data-mode="event"><strong>Event</strong><span>Check-In</span></button>
+                    <button type="button" class="mode-option" data-mode="queue"><strong>Queue</strong><span>Tickets</span></button>
+                </div>
+                <div class="form-grid">
+                    <label>Availability
+                        <select id="selectAvailability">
+                            <option value="available">Available</option>
+                            <option value="meeting">In a Meeting</option>
+                            <option value="class">In Class / Busy</option>
+                            <option value="text">Text / WhatsApp Only</option>
+                        </select>
+                    </label>
+                    <label>Privacy Shield
+                        <button type="button" id="togglePrivacyBtn" class="mini-btn toggle-btn">Privacy Mode: OFF</button>
+                    </label>
+                    <label>M-Pesa / Pay Info <input type="text" id="inputMpesa"></label>
+                    <label>Event Title <input type="text" id="inputEventTitle"></label>
+                </div>
+            </div>
+
+            <!-- 2. Pro Analytics & Referrals -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>2. Pro Analytics &amp; Referrals</h2>
+                    <button type="button" id="resetStatsBtn" class="text-btn">Reset</button>
+                </div>
+                <div class="kpi-row">
+                    <div class="kpi"><span class="kpi-val" id="statViews">0</span><span class="kpi-lbl">Views</span></div>
+                    <div class="kpi"><span class="kpi-val" id="statClicks">0</span><span class="kpi-lbl">Action Taps</span></div>
+                    <div class="kpi"><span class="kpi-val" id="statReferrals">0</span><span class="kpi-lbl">Referred Taps</span></div>
+                </div>
+                <div class="bars" id="analyticsBars"></div>
+                <p class="muted" id="deviceBreakdown" style="margin-top:10px; margin-bottom:0;"></p>
+            </div>
+
+            <!-- 3. Digital Queue Manager -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>3. Digital Queue Manager</h2>
+                    <button type="button" id="nextTicketBtn" class="mini-btn">Serve Next #</button>
+                </div>
+                <p class="muted">Now Serving: <strong id="queueServing">#11</strong> • Waiting: <strong id="queueWaitingCount">0</strong></p>
+                <ul class="leads-list" id="queueList"></ul>
+            </div>
+
+            <!-- 4. Noticeboard, Credentials, Slots & Docs -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>4. Storefront, Badges &amp; Voice</h2>
+                    <span class="tag">Growth</span>
+                </div>
+                <div class="form-grid">
+                    <label class="full">Noticeboard Updates (one per line)
+                        <textarea id="inputNotices" rows="2"></textarea>
+                    </label>
+                    <label class="full">Verified Credentials (comma separated)
+                        <input type="text" id="inputCredentials">
+                    </label>
+                    <label class="full">Booking Slots (comma separated)
+                        <input type="text" id="inputSlots">
+                    </label>
+                    <label>Review URL (5★) <input type="url" id="inputReviewUrl"></label>
+                    <label>Voice Intro
+                        <button type="button" id="recordVoiceBtn" class="mini-btn">Record 10s Mic</button>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 5. Multi-Persona / Multi-User Card Builder -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>5. Personas &amp; Team Cards</h2>
+                    <button type="button" id="newCardBtn" class="mini-btn">+ New Card</button>
+                </div>
+                <div class="profile-switcher">
+                    <select id="cardSelect"></select>
+                    <button type="button" id="revokeCardBtn" class="mini-btn">Revoke</button>
+                </div>
+                <form id="cardForm" class="form-grid">
+                    <label>Persona Label <input type="text" id="editPersona" required></label>
+                    <label>Handle <input type="text" id="editHandle" required></label>
+                    <label>Full Name <input type="text" id="editName" required></label>
+                    <label>Role <input type="text" id="editRole" required></label>
+                    <label>Organization <input type="text" id="editOrg"></label>
+                    <label>Department <input type="text" id="editDept"></label>
+                    <label>Phone <input type="tel" id="editPhone" required></label>
+                    <label>Email <input type="email" id="editEmail" required></label>
+                    <label class="full">Bio <textarea id="editBio" rows="2"></textarea></label>
+                    <button type="submit" class="btn save full">Save Card Changes</button>
+                </form>
+            </div>
+
+            <!-- 6. Captured CRM & Smart Follow-Up Drafts -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>6. CRM &amp; Smart Follow-Ups</h2>
+                    <button type="button" id="exportCsvBtn" class="mini-btn">Export CSV</button>
+                </div>
+                <p class="muted">Auto-drafted WhatsApp follow-ups ready to send in one tap.</p>
+                <ul class="leads-list" id="leadsList"></ul>
+            </div>
+
+            <!-- 7. Printable Physical Card Exporter -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>7. Printable Card &amp; Sticker</h2>
+                    <button type="button" id="downloadPrintCardBtn" class="mini-btn">Download PNG</button>
+                </div>
+                <div class="print-preview-wrap">
+                    <canvas id="printCardCanvas" width="700" height="400"></canvas>
+                </div>
+            </div>
+
+            <!-- 8. Premium Plans & Cloud Backend (Supabase) -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>8. Premium &amp; Cloud Backend</h2>
+                    <span class="tag pro">Monetization</span>
+                </div>
+                <div class="tier-grid">
+                    <div class="tier-box" data-plan="free">
+                        <strong>Free</strong>
+                        <span class="tier-price">KES 0</span>
+                        <small>1 Card • Basic QR</small>
+                    </div>
+                    <div class="tier-box" data-plan="pro">
+                        <strong>Pro</strong>
+                        <span class="tier-price">KES 250/mo</span>
+                        <small>White-label • Analytics • Verified ✓</small>
+                    </div>
+                    <div class="tier-box" data-plan="team">
+                        <strong>Team</strong>
+                        <span class="tier-price">KES 1,200/mo</span>
+                        <small>10+ Seats • CRM Sync • Revoke</small>
+                    </div>
+                </div>
+                <div class="form-grid" style="margin-top:12px;">
+                    <label>White-Label Footer
+                        <button type="button" id="toggleWhiteLabelBtn" class="mini-btn toggle-btn">White-Label: OFF</button>
+                    </label>
+                    <label>Verified Badge ✓
+                        <button type="button" id="toggleVerifiedBtn" class="mini-btn toggle-btn">Verified: ON</button>
+                    </label>
+                    <label class="full">CRM Webhook URL (Zapier / Sheets / n8n)
+                        <input type="url" id="inputWebhook" placeholder="https://hooks.zapier.com/...">
+                    </label>
+                    <label>Supabase Project URL
+                        <input type="url" id="inputSupaUrl" placeholder="https://xyz.supabase.co">
+                    </label>
+                    <label>Supabase Anon Key
+                        <input type="password" id="inputSupaKey" placeholder="eyJ...">
+                    </label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/studio.js"></script>
+</body>
+</html>

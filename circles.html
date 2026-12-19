@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>SmartCard — Circles &amp; Team Directory</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SmartCard</span>
+        <span class="brand-badge">Circles</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Card</a>
+        <a href="circles.html" class="nav-link active">Circles &amp; Team</a>
+        <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
+        <a href="studio.html" class="nav-link">Studio</a>
+    </nav>
+
+    <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+    </div>
+</header>
+
+<main class="workspace">
+    <div class="page-shell">
+        <div class="page-hero">
+            <h1>Circles &amp; Team Directory</h1>
+            <p class="muted">Join live event networking rooms or browse your organization's active SmartCards.</p>
+        </div>
+
+        <div class="studio-grid">
+            <!-- Create / Join Circle -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>SmartCard Circles (Event Rooms)</h2>
+                    <span class="tag">Multi-User</span>
+                </div>
+                <form id="circleForm" class="form-grid" style="margin-bottom:14px;">
+                    <label>Room Code <input type="text" id="circleCode" placeholder="e.g. TECH2026" required></label>
+                    <label>Room Title <input type="text" id="circleTitle" placeholder="e.g. Campus Builders" required></label>
+                    <button type="submit" class="btn whatsapp full">Create / Join Circle</button>
+                </form>
+                <ul class="leads-list" id="circlesList"></ul>
+            </div>
+
+            <!-- Team & Organization Directory -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>Organization &amp; Team Directory</h2>
+                    <span class="tag">Directory</span>
+                </div>
+                <input type="search" id="dirSearch" placeholder="Search by name, role, or department..." style="margin-bottom:12px;">
+                <ul class="leads-list" id="directoryList"></ul>
+            </div>
+        </div>
+    </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/circles.js"></script>
+</body>
+</html>

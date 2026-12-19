@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>SmartCard — Wi-Fi &amp; Hotspot Pass</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="index.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SmartCard</span>
+        <span class="brand-badge">Wi-Fi Pass</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="index.html" class="nav-link">Card</a>
+        <a href="circles.html" class="nav-link">Circles &amp; Team</a>
+        <a href="wifi.html" class="nav-link active">Wi-Fi Pass</a>
+        <a href="studio.html" class="nav-link">Studio</a>
+    </nav>
+
+    <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+    </div>
+</header>
+
+<main class="workspace">
+    <div class="wifi-portal">
+        <article class="wifi-pass-card">
+            <div class="wifi-badge-row">
+                <span class="live-pill"><span class="pulse"></span> Authorized Pass</span>
+                <span class="tag" id="wifiSecurityTag">WPA/WPA2</span>
+            </div>
+
+            <h1 id="wifiLabel">My Personal Hotspot</h1>
+            <p class="muted">Point your phone camera at this QR pass to connect automatically—no typing required.</p>
+
+            <div class="profile-switcher" style="margin-top:8px;">
+                <select id="wifiSelect" aria-label="Select Saved Network"></select>
+            </div>
+
+            <div class="qr-frame">
+                <img id="wifiQrImg" alt="High-resolution Wi-Fi QR Code" width="280" height="280">
+            </div>
+
+            <div class="wifi-creds">
+                <div class="cred-line">
+                    <span>Network (SSID)</span>
+                    <strong id="wifiSsidVal">-</strong>
+                </div>
+                <div class="cred-line">
+                    <span>Password</span>
+                    <div>
+                        <strong id="wifiPassVal">••••••••</strong>
+                        <button type="button" id="togglePassBtn" class="mini-btn" style="margin-left:6px;">Show</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="utility-row">
+                <button type="button" id="copyWifiPassBtn" class="btn save">Copy Password</button>
+                <button type="button" id="printWifiBtn" class="btn utility">Print Tent Card</button>
+            </div>
+        </article>
+
+        <div class="studio-card" style="margin-top:18px;">
+            <div class="studio-header">
+                <h2>Add / Update Hotspot or Wi-Fi</h2>
+                <span class="tag">Vault</span>
+            </div>
+            <p class="muted">Browsers block websites from reading OS Wi-Fi passwords automatically for security. Save your Hotspot or Office Wi-Fi once here so guests can scan anytime.</p>
+            <form id="wifiForm" class="form-grid">
+                <label>Label <input type="text" id="newWifiLabel" placeholder="e.g. Phone Hotspot" required></label>
+                <label>SSID (Network Name) <input type="text" id="newWifiSsid" placeholder="e.g. Agabe_Hotspot" required></label>
+                <label>Password <input type="text" id="newWifiPass" placeholder="Hotspot password" required></label>
+                <label>Security
+                    <select id="newWifiSec">
+                        <option value="WPA">WPA / WPA2 / WPA3</option>
+                        <option value="WEP">WEP</option>
+                        <option value="nopass">Open (No Password)</option>
+                    </select>
+                </label>
+                <button type="submit" class="btn whatsapp full">Save Network to Pass</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/wifi.js"></script>
+</body>
+</html>

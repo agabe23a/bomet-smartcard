@@ -1,0 +1,16 @@
+{
+  "name": "SmartCard — Digital Identity & Workflow Hub",
+  "short_name": "SmartCard",
+  "description": "Programmable NFC & QR digital business card with live analytics, dynamic modes, two-way lead capture, and multi-profile studio.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#071a10",
+  "theme_color": "#0b5d2a",
+  "icons": [
+    {
+      "src": "profile.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
