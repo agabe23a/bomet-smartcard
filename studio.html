@@ -55,9 +55,10 @@
                 <div class="form-grid">
                     <label>Availability
                         <select id="selectAvailability">
+                            <option value="hustle">Open for Gigs / Hustle</option>
                             <option value="available">Available</option>
                             <option value="meeting">In a Meeting</option>
-                            <option value="class">In Class / Busy</option>
+                            <option value="class">In Lectures / Busy</option>
                             <option value="text">Text / WhatsApp Only</option>
                         </select>
                     </label>
@@ -107,6 +108,12 @@
                     <label class="full">Verified Credentials (comma separated)
                         <input type="text" id="inputCredentials">
                     </label>
+                    <label class="full">Skills / Stack Tags (comma separated)
+                        <input type="text" id="inputSkills" placeholder="Web Dev, Graphic Design, Tutoring">
+                    </label>
+                    <label class="full">Hustle Menu (one per line: Service | Price)
+                        <textarea id="inputServices" rows="2" placeholder="Logo Design | KES 1,500"></textarea>
+                    </label>
                     <label class="full">Booking Slots (comma separated)
                         <input type="text" id="inputSlots">
                     </label>
@@ -121,7 +128,10 @@
             <div class="studio-card">
                 <div class="studio-header">
                     <h2>5. Personas &amp; Team Cards</h2>
-                    <button type="button" id="newCardBtn" class="mini-btn">+ New Card</button>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" id="copyVisitorUrlBtn" class="mini-btn">Copy Visitor Link</button>
+                        <button type="button" id="newCardBtn" class="mini-btn">+ New Card</button>
+                    </div>
                 </div>
                 <div class="profile-switcher">
                     <select id="cardSelect"></select>
@@ -136,6 +146,9 @@
                     <label>Department <input type="text" id="editDept"></label>
                     <label>Phone <input type="tel" id="editPhone" required></label>
                     <label>Email <input type="email" id="editEmail" required></label>
+                    <label class="full">Upload Profile Photo
+                        <input type="file" id="editAvatarFile" accept="image/*">
+                    </label>
                     <label class="full">Bio <textarea id="editBio" rows="2"></textarea></label>
                     <button type="submit" class="btn save full">Save Card Changes</button>
                 </form>
@@ -192,8 +205,14 @@
                     <label>Verified Badge ✓
                         <button type="button" id="toggleVerifiedBtn" class="mini-btn toggle-btn">Verified: ON</button>
                     </label>
+                    <label class="full">M-Pesa STK / Checkout Endpoint (Optional)
+                        <input type="url" id="inputStkEndpoint" placeholder="https://your-worker.workers.dev/stk">
+                    </label>
                     <label class="full">CRM Webhook URL (Zapier / Sheets / n8n)
                         <input type="url" id="inputWebhook" placeholder="https://hooks.zapier.com/...">
+                    </label>
+                    <label>Studio Owner PIN
+                        <input type="password" id="inputStudioPin" maxlength="8" placeholder="Default: 1234">
                     </label>
                     <label>Supabase Project URL
                         <input type="url" id="inputSupaUrl" placeholder="https://xyz.supabase.co">
@@ -201,12 +220,69 @@
                     <label>Supabase Anon Key
                         <input type="password" id="inputSupaKey" placeholder="eyJ...">
                     </label>
+                    <label class="full">Supabase Magic-Link Email Login
+                        <div style="display:flex; gap:8px;">
+                            <input type="email" id="inputMagicEmail" placeholder="owner@example.com">
+                            <button type="button" id="sendMagicLinkBtn" class="mini-btn">Send Magic Link</button>
+                        </div>
+                    </label>
                 </div>
+            </div>
+
+            <!-- 9. Security Center: Signed NFC Tags, Web NFC Writer, Passkey & Vault -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>9. Security, NFC Writer &amp; Vault</h2>
+                    <span class="tag">Zero-Trust</span>
+                </div>
+                <div class="utility-row" style="margin-bottom:12px;">
+                    <button type="button" id="registerPasskeyBtn" class="mini-btn">Enable Biometric Passkey</button>
+                    <button type="button" id="writeWebNfcBtn" class="mini-btn">Write to Physical NFC</button>
+                </div>
+                <div class="form-grid" style="margin-bottom:12px;">
+                    <label>Vault PIN (4 digits) <input type="text" id="inputVaultPin" maxlength="6"></label>
+                    <label>Vault Title <input type="text" id="inputVaultTitle"></label>
+                    <label class="full">Vault Secret (Bank / Private Phone / Link)
+                        <input type="text" id="inputVaultSecret">
+                    </label>
+                </div>
+                <div class="studio-header">
+                    <strong style="font-size:13px;">Signed NFC Tags (Anti-Clone)</strong>
+                    <button type="button" id="addNfcTagBtn" class="mini-btn">+ Issue Tag</button>
+                </div>
+                <ul class="leads-list" id="nfcTagsList"></ul>
+            </div>
+
+            <!-- 10. Security Audit Log -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>10. Security Audit Log</h2>
+                    <span class="tag">Live</span>
+                </div>
+                <p class="muted">Tracks Studio unlocks, tag revocations, vault unlocks, and card edits.</p>
+                <ul class="leads-list" id="auditLogList"></ul>
             </div>
 
         </div>
     </div>
 </main>
+
+<!-- MODAL: STUDIO PIN LOCK -->
+<div id="pinModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3>Owner Studio Lock</h3>
+        </div>
+        <p class="muted">Enter your Studio PIN to manage cards, analytics, and leads. (Default: <code>1234</code>)</p>
+        <form id="pinForm" class="form-grid">
+            <label class="full">4-Digit PIN
+                <input type="password" id="pinInput" inputmode="numeric" placeholder="1234" required>
+            </label>
+            <button type="submit" class="btn whatsapp full">Unlock Studio</button>
+            <button type="button" id="biometricUnlockBtn" class="btn utility full" hidden>Unlock with Biometric Passkey</button>
+        </form>
+    </div>
+</div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

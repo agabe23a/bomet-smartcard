@@ -25,13 +25,14 @@
     </a>
 
     <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="index.html" class="nav-link active">Card</a>
-        <a href="circles.html" class="nav-link">Circles &amp; Team</a>
-        <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
-        <a href="studio.html" class="nav-link">Studio</a>
+        <a href="index.html" class="nav-link active" data-i18n="navCard">Card</a>
+        <a href="circles.html" class="nav-link" data-i18n="navCircles">Circles &amp; Team</a>
+        <a href="wifi.html" class="nav-link" data-i18n="navWifi">Wi-Fi Pass</a>
+        <a href="studio.html" class="nav-link" id="navStudioLink" data-i18n="navStudio">Studio</a>
     </nav>
 
     <div class="topbar-actions">
+        <button type="button" id="openOnboardingBtn" class="mini-btn" data-i18n="createCard">+ Create Card</button>
         <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
         </button>
@@ -61,7 +62,7 @@
             <div class="persona-bar" id="personaBar"></div>
 
             <div class="avatar-wrap">
-                <img src="profile.jpg" alt="Profile photo" class="profile" width="118" height="118" loading="eager">
+                <img src="profile.jpg" alt="Profile photo" id="cardAvatar" class="profile" width="118" height="118" loading="eager">
                 <button type="button" id="playVoiceBtn" class="voice-pill">
                     <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
                     <span id="voiceBtnLabel">Voice Intro</span>
@@ -76,8 +77,12 @@
             <p class="org"><span id="cardHandle"></span> • <span id="cardOrgName"></span></p>
             <p class="bio" id="cardBio"></p>
 
-            <!-- Verified Credentials -->
+            <!-- Verified Credentials & Youth Skills -->
             <div class="cred-row" id="credRow"></div>
+            <div class="skills-row" id="skillsRow"></div>
+
+            <!-- Error Banner (e.g., Card Not Found / Revoked) -->
+            <div id="cardErrorBanner" class="error-banner" hidden role="alert"></div>
 
             <!-- Privacy Shield -->
             <div id="privacyBadge" class="privacy-banner" hidden>
@@ -92,6 +97,12 @@
             <div id="noticePanel" class="widget-box" hidden>
                 <div class="widget-title" data-i18n="noticeHeading">Live Updates &amp; Offers</div>
                 <ul class="notice-list" id="noticeList"></ul>
+            </div>
+
+            <!-- Youth Hustle Price Menu / Mini-Catalog -->
+            <div id="servicesPanel" class="widget-box" hidden>
+                <div class="widget-title" data-i18n="servicesHeading">Hustle &amp; Services Menu</div>
+                <div class="service-list" id="servicesList"></div>
             </div>
 
             <!-- Quick Slot Booking -->
@@ -141,15 +152,18 @@
                         <span data-i18n="wifi">Guest Wi-Fi</span>
                     </a>
                     <button type="button" id="shareReferralBtn" class="btn utility">
-                        <span>Refer &amp; Share</span>
+                        <span data-i18n="refer">Refer &amp; Share</span>
                     </button>
                     <button type="button" id="openReviewBtn" class="btn utility">
-                        <span>Rate / Review</span>
+                        <span data-i18n="review">Rate / Review</span>
+                    </button>
+                    <button type="button" id="openVaultBtn" class="btn utility full-span">
+                        <span data-i18n="vaultBtn">🔒 Unlock Private Vault</span>
                     </button>
                 </div>
             </div>
 
-            <p class="footer" id="whiteLabelFooter">Powered by <strong>SmartCard</strong> • Works Offline</p>
+            <p class="footer" id="whiteLabelFooter" data-i18n="footer">Powered by SmartCard • Works Offline</p>
         </article>
     </div>
 </main>
@@ -163,6 +177,7 @@
         </div>
         <p class="muted">We'll save your contact and generate an instant follow-up message.</p>
         <form id="exchangeForm" class="form-grid">
+            <input type="text" id="leadHoneypot" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;" aria-hidden="true">
             <label class="full">Your Name <input type="text" id="leadName" placeholder="e.g. Faith Chebet" required></label>
             <label class="full">Phone / WhatsApp <input type="tel" id="leadPhone" placeholder="+2547..." required></label>
             <label class="full">Context / Note <input type="text" id="leadNote" placeholder="e.g. Met at Tech Expo"></label>
@@ -203,12 +218,70 @@
         <p class="muted">Includes offline vCard QR mode for zero-data face-to-face sharing.</p>
         <div class="qr-frame">
             <img id="qrImage" alt="SmartCard QR Code" width="220" height="220">
+            <p id="qrErrorMsg" class="muted" hidden>Could not load QR image (check internet connection).</p>
         </div>
         <div class="utility-row" style="margin-bottom:10px;">
             <button type="button" id="qrModeLinkBtn" class="mini-btn">Card URL QR</button>
             <button type="button" id="qrModeOfflineBtn" class="mini-btn">Offline vCard QR</button>
         </div>
         <p class="qr-url" id="qrUrlText"></p>
+    </div>
+</div>
+
+<!-- MODAL: FIRST-TIME ACCOUNT / CARD CREATION -->
+<div id="onboardingModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Create Your SmartCard</h3>
+            <button type="button" class="close-modal" data-close="onboardingModal">&times;</button>
+        </div>
+        <p class="muted">Set up your own NFC &amp; QR digital identity in 30 seconds.</p>
+        <form id="onboardingForm" class="form-grid">
+            <label>Full Name <input type="text" id="obName" placeholder="e.g. Faith Chebet" required></label>
+            <label>Handle <input type="text" id="obHandle" placeholder="@faith" required></label>
+            <label>Role / Title <input type="text" id="obRole" placeholder="e.g. Product Designer" required></label>
+            <label>Organization <input type="text" id="obOrg" placeholder="e.g. Studio / Campus"></label>
+            <label>Phone / WhatsApp <input type="tel" id="obPhone" placeholder="+2547..." required></label>
+            <label>Email <input type="email" id="obEmail" placeholder="you@example.com" required></label>
+            <label class="full">Profile Photo (Optional)
+                <input type="file" id="obAvatarFile" accept="image/*">
+            </label>
+            <button type="submit" class="btn whatsapp full">Launch My SmartCard</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: PIN-PROTECTED SECRET VAULT -->
+<div id="vaultModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3 id="vaultModalTitle">Private Vault</h3>
+            <button type="button" class="close-modal" data-close="vaultModal">&times;</button>
+        </div>
+        <p class="muted">Enter the 4-digit Vault PIN shared by the card owner.</p>
+        <form id="vaultForm" class="form-grid">
+            <label class="full">Vault PIN
+                <input type="password" id="vaultPinInput" inputmode="numeric" placeholder="••••" required>
+            </label>
+            <button type="submit" class="btn save full">Unlock Secret</button>
+        </form>
+        <div id="vaultRevealBox" class="mode-panel" style="margin-top:12px;"></div>
+    </div>
+</div>
+
+<!-- MODAL: M-PESA INSTANT PAY / STK -->
+<div id="payModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3>Instant Pay / M-Pesa</h3>
+            <button type="button" class="close-modal" data-close="payModal">&times;</button>
+        </div>
+        <p class="muted" id="payTargetInfo"></p>
+        <form id="payForm" class="form-grid">
+            <label class="full">Your M-Pesa Phone <input type="tel" id="payPhone" placeholder="2547..." required></label>
+            <label class="full">Amount (KES) <input type="number" id="payAmount" min="10" placeholder="500" required></label>
+            <button type="submit" class="btn whatsapp full">Send Pay Request</button>
+        </form>
     </div>
 </div>
 

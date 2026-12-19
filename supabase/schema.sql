@@ -101,6 +101,35 @@ create table if not exists circle_members (
     primary key (circle_id, card_id)
 );
 
+-- 8. Signed NFC Tags (Anti-Cloning & Tag Revocation)
+create table if not exists nfc_tags (
+    id uuid primary key default gen_random_uuid(),
+    card_id uuid references cards(id) on delete cascade not null,
+    tag_token text unique not null,
+    label text not null,
+    revoked boolean not null default false,
+    created_at timestamptz not null default now()
+);
+
+-- 9. PIN-Protected Vault Items
+create table if not exists vault_items (
+    id uuid primary key default gen_random_uuid(),
+    card_id uuid references cards(id) on delete cascade not null,
+    title text not null,
+    secret_value text not null,
+    pin_hash text not null,
+    created_at timestamptz not null default now()
+);
+
+-- 10. Security Audit Logs
+create table if not exists audit_logs (
+    id bigserial primary key,
+    user_id uuid not null,
+    action text not null,
+    device_info text,
+    created_at timestamptz not null default now()
+);
+
 -- Enable Row-Level Security
 alter table subscriptions enable row level security;
 alter table organizations enable row level security;

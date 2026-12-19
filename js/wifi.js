@@ -29,7 +29,9 @@
             ? `WIFI:T:nopass;S:${esc(net.ssid)};;`
             : `WIFI:T:${net.security};S:${esc(net.ssid)};P:${esc(net.password)};;`;
 
-        document.getElementById("wifiQrImg").src =
+        const qrImg = document.getElementById("wifiQrImg");
+        qrImg.onerror = () => S.showToast("Could not load Wi-Fi QR image (check internet).", true);
+        qrImg.src =
             `https://api.qrserver.com/v1/create-qr-code/?size=300x300&ecc=M&margin=2&data=${encodeURIComponent(payload)}`;
     }
 
@@ -49,9 +51,13 @@
         });
 
         document.getElementById("copyWifiPassBtn").addEventListener("click", async () => {
-            const net = getActiveNetwork();
-            await S.copyText(net.password || "");
-            S.showToast("Wi-Fi password copied!");
+            try {
+                const net = getActiveNetwork();
+                await S.copyText(net.password || "");
+                S.showToast("Wi-Fi password copied!");
+            } catch {
+                S.showToast("Clipboard blocked — tap Show to view password.", true);
+            }
         });
 
         document.getElementById("printWifiBtn").addEventListener("click", () => window.print());

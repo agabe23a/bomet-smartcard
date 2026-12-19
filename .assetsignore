@@ -1,0 +1,5 @@
+supabase/
+.vscode/
+.git/
+wrangler.jsonc
+README.md

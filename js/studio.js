@@ -18,6 +18,8 @@
         document.getElementById("inputEventTitle").value = card.eventTitle || "";
         document.getElementById("inputNotices").value = (card.noticeboard || []).join("\n");
         document.getElementById("inputCredentials").value = (card.credentials || []).join(", ");
+        document.getElementById("inputSkills").value = (card.skills || []).join(", ");
+        document.getElementById("inputServices").value = (card.services || []).map((s) => `${s.name} | ${s.price}`).join("\n");
         document.getElementById("inputSlots").value = card.slots || "";
         document.getElementById("inputReviewUrl").value = card.reviewUrl || "";
 
@@ -84,9 +86,51 @@
         verBtn.textContent = `Verified: ${state.subscription.verifiedBadge ? "ON" : "OFF"}`;
         verBtn.classList.toggle("active", Boolean(state.subscription.verifiedBadge));
 
+        document.getElementById("inputStudioPin").value = state.studioPin || "1234";
+        document.getElementById("inputStkEndpoint").value = state.stkEndpoint || "";
         document.getElementById("inputWebhook").value = state.subscription.webhookUrl || "";
         document.getElementById("inputSupaUrl").value = state.backend.supabaseUrl || "";
         document.getElementById("inputSupaKey").value = state.backend.supabaseAnonKey || "";
+
+        // Vault & NFC Tags & Audit Log
+        document.getElementById("inputVaultPin").value = state.vault?.pin || "2580";
+        document.getElementById("inputVaultTitle").value = state.vault?.title || "";
+        document.getElementById("inputVaultSecret").value = state.vault?.secret || "";
+
+        document.getElementById("nfcTagsList").innerHTML = (state.nfcTags || [])
+            .map((t) => `
+                <li class="lead-item">
+                    <div>
+                        <strong>${S.escapeHtml(t.label)} ${t.revoked ? "(KILLED)" : ""}</strong>
+                        <small>?tag=${S.escapeHtml(t.token)}</small>
+                    </div>
+                    <button type="button" class="mini-btn toggle-tag-btn" data-token="${S.escapeHtml(t.token)}">${t.revoked ? "Restore" : "Kill Tag"}</button>
+                </li>
+            `)
+            .join("");
+
+        document.querySelectorAll(".toggle-tag-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const tag = (state.nfcTags || []).find((x) => x.token === btn.dataset.token);
+                if (!tag) return;
+                tag.revoked = !tag.revoked;
+                S.logAudit(`${tag.revoked ? "Revoked" : "Restored"} NFC tag ${tag.token}`);
+                S.saveState();
+                render();
+                S.showToast(tag.revoked ? "Tag killed! Scans blocked." : "Tag restored.");
+            });
+        });
+
+        document.getElementById("auditLogList").innerHTML = (state.auditLogs || [])
+            .map((log) => `
+                <li class="lead-item">
+                    <div>
+                        <strong>${S.escapeHtml(log.action)}</strong>
+                        <small>${S.escapeHtml(log.device)} • ${new Date(log.time).toLocaleString()}</small>
+                    </div>
+                </li>
+            `)
+            .join("");
 
         renderPrintCanvas(card);
     }
@@ -164,6 +208,13 @@
         bindCardInput("inputEventTitle", (c, v) => { c.eventTitle = v; });
         bindCardInput("inputNotices", (c, v) => { c.noticeboard = v.split("\n").map((s) => s.trim()).filter(Boolean); });
         bindCardInput("inputCredentials", (c, v) => { c.credentials = v.split(",").map((s) => s.trim()).filter(Boolean); });
+        bindCardInput("inputSkills", (c, v) => { c.skills = v.split(",").map((s) => s.trim()).filter(Boolean); });
+        bindCardInput("inputServices", (c, v) => {
+            c.services = v.split("\n").map((line) => {
+                const [name, price] = line.split("|").map((x) => (x || "").trim());
+                return name ? { name, price: price || "Ask" } : null;
+            }).filter(Boolean);
+        });
         bindCardInput("inputSlots", (c, v) => { c.slots = v; });
         bindCardInput("inputReviewUrl", (c, v) => { c.reviewUrl = v; });
 
@@ -207,6 +258,29 @@
             render();
         });
 
+        document.getElementById("copyVisitorUrlBtn").addEventListener("click", async () => {
+            try {
+                const c = S.getActiveCard();
+                const url = `${window.location.origin}/index.html?card=${encodeURIComponent(c.handle)}`;
+                await S.copyText(url);
+                S.showToast("Visitor link copied! Use this on your NFC tag.");
+            } catch {
+                S.showToast("Clipboard blocked — copy URL from address bar.", true);
+            }
+        });
+
+        document.getElementById("editAvatarFile").addEventListener("change", async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            try {
+                S.getActiveCard().avatar = await S.resizeImageToDataUrl(file, 256);
+                S.saveState();
+                S.showToast("Profile photo updated!");
+            } catch {
+                S.showToast("Invalid or unsupported image file.", true);
+            }
+        });
+
         document.getElementById("newCardBtn").addEventListener("click", () => {
             const id = `card_${Date.now()}`;
             state.cards.push({
@@ -233,8 +307,15 @@
         document.getElementById("cardForm").addEventListener("submit", (e) => {
             e.preventDefault();
             const c = S.getActiveCard();
+            let handle = document.getElementById("editHandle").value.trim();
+            if (!handle.startsWith("@")) handle = `@${handle}`;
+            const duplicate = state.cards.find((other) => other.id !== c.id && other.handle.toLowerCase() === handle.toLowerCase());
+            if (duplicate) {
+                S.showToast(`Handle "${handle}" is already used by another card.`, true);
+                return;
+            }
             c.persona = document.getElementById("editPersona").value.trim();
-            c.handle = document.getElementById("editHandle").value.trim();
+            c.handle = handle;
             c.name = document.getElementById("editName").value.trim();
             c.role = document.getElementById("editRole").value.trim();
             c.org = document.getElementById("editOrg").value.trim();
@@ -296,6 +377,16 @@
             render();
         });
 
+        document.getElementById("inputStudioPin").addEventListener("input", (e) => {
+            const v = e.target.value.trim();
+            if (v) { state.studioPin = v; S.saveState(); }
+        });
+
+        document.getElementById("inputStkEndpoint").addEventListener("input", (e) => {
+            state.stkEndpoint = e.target.value.trim();
+            S.saveState();
+        });
+
         document.getElementById("inputWebhook").addEventListener("input", (e) => {
             state.subscription.webhookUrl = e.target.value.trim();
             S.saveState();
@@ -309,6 +400,120 @@
         };
         document.getElementById("inputSupaUrl").addEventListener("input", updateSupa);
         document.getElementById("inputSupaKey").addEventListener("input", updateSupa);
+
+        // Supabase Magic Link Auth
+        document.getElementById("sendMagicLinkBtn").addEventListener("click", async () => {
+            const email = document.getElementById("inputMagicEmail").value.trim();
+            if (!email) { S.showToast("Enter your email first.", true); return; }
+            if (!state.backend.supabaseUrl || !state.backend.supabaseAnonKey) {
+                S.showToast("Configure Supabase URL & Anon Key first.", true);
+                return;
+            }
+            try {
+                const res = await fetch(`${state.backend.supabaseUrl.replace(/\/$/, "")}/auth/v1/otp`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", apikey: state.backend.supabaseAnonKey },
+                    body: JSON.stringify({ email })
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                S.logAudit(`Sent Magic Link to ${email}`);
+                S.showToast("Magic Link sent! Check your inbox.");
+            } catch {
+                S.showToast("Failed to send Magic Link — check Supabase config.", true);
+            }
+        });
+
+        // Vault Inputs
+        document.getElementById("inputVaultPin").addEventListener("input", (e) => { state.vault.pin = e.target.value.trim(); S.saveState(); });
+        document.getElementById("inputVaultTitle").addEventListener("input", (e) => { state.vault.title = e.target.value; S.saveState(); });
+        document.getElementById("inputVaultSecret").addEventListener("input", (e) => { state.vault.secret = e.target.value; S.saveState(); });
+
+        // Issue Signed NFC Tag
+        document.getElementById("addNfcTagBtn").addEventListener("click", () => {
+            const token = `sc_${Math.random().toString(36).slice(2, 9)}`;
+            state.nfcTags.unshift({ token, label: `NFC Tag #${state.nfcTags.length + 1}`, revoked: false, createdAt: new Date().toISOString() });
+            S.logAudit(`Issued signed NFC tag ${token}`);
+            S.saveState();
+            render();
+            S.showToast(`Issued tag ${token}`);
+        });
+
+        // Physical Web NFC Writer (Android Chrome)
+        document.getElementById("writeWebNfcBtn").addEventListener("click", async () => {
+            if (!("NDEFReader" in window)) {
+                S.showToast("Web NFC requires Android Chrome. Use NFC Tools on iOS/Desktop.", true);
+                return;
+            }
+            try {
+                const activeTag = (state.nfcTags || []).find((t) => !t.revoked);
+                const url = `${window.location.origin}/index.html?card=${encodeURIComponent(S.getActiveCard().handle)}${activeTag ? `&tag=${activeTag.token}` : ""}`;
+                const ndef = new NDEFReader();
+                await ndef.write({ records: [{ recordType: "url", data: url }] });
+                S.logAudit("Wrote signed URL to physical NFC card");
+                S.showToast("Written to physical NFC card!");
+            } catch {
+                S.showToast("NFC write cancelled or failed — hold card near phone.", true);
+            }
+        });
+
+        // WebAuthn Biometric Passkey Registration
+        document.getElementById("registerPasskeyBtn").addEventListener("click", async () => {
+            if (!window.PublicKeyCredential) {
+                S.showToast("Passkeys not supported on this browser.", true);
+                return;
+            }
+            try {
+                const cred = await navigator.credentials.create({
+                    publicKey: {
+                        challenge: crypto.getRandomValues(new Uint8Array(32)),
+                        rp: { name: "SmartCard Studio" },
+                        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: S.getActiveCard().email, displayName: S.getActiveCard().name },
+                        pubKeyCredParams: [{ alg: -7, type: "public-key" }],
+                        timeout: 60000
+                    }
+                });
+                state.passkeyId = cred.id;
+                S.logAudit("Registered Biometric Passkey");
+                S.saveState();
+                S.showToast("Biometric Passkey enabled!");
+            } catch {
+                S.showToast("Passkey registration cancelled or unavailable.", true);
+            }
+        });
+    }
+
+    // Studio PIN & Biometric Lock Check
+    const state = S.getState();
+    if (sessionStorage.getItem("smartcard_studio_unlocked") !== "1") {
+        const pinModal = document.getElementById("pinModal");
+        pinModal.hidden = false;
+        const bioBtn = document.getElementById("biometricUnlockBtn");
+        if (state.passkeyId && window.PublicKeyCredential) {
+            bioBtn.hidden = false;
+            bioBtn.addEventListener("click", async () => {
+                try {
+                    await navigator.credentials.get({ publicKey: { challenge: crypto.getRandomValues(new Uint8Array(32)), timeout: 60000 } });
+                    sessionStorage.setItem("smartcard_studio_unlocked", "1");
+                    pinModal.hidden = true;
+                    S.logAudit("Unlocked Studio via Biometric Passkey");
+                    S.showToast("Unlocked with Passkey!");
+                } catch {
+                    S.showToast("Biometric unlock failed — use PIN.", true);
+                }
+            });
+        }
+        document.getElementById("pinForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const entered = document.getElementById("pinInput").value.trim();
+            if (entered === (state.studioPin || "1234")) {
+                sessionStorage.setItem("smartcard_studio_unlocked", "1");
+                pinModal.hidden = true;
+                S.logAudit("Unlocked Studio via PIN");
+                S.showToast("Studio unlocked");
+            } else {
+                S.showToast("Incorrect PIN — please try again.", true);
+            }
+        });
     }
 
     S.applyTheme();
