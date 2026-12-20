@@ -5,10 +5,12 @@
         theme: "dark",
         lang: "en",
         onboarded: false,
+        studioPinHash: "",
         studioPin: "1234",
         passkeyId: "",
         stkEndpoint: "",
         vault: {
+            pinHash: "",
             pin: "2580",
             title: "Private Direct Line & Bank",
             secret: "Direct: +254111302860 • KCB Acc: 1100223344"
@@ -19,6 +21,18 @@
         auditLogs: [
             { action: "SmartCard Security Engine initialized", device: "Web", time: "2026-12-20T00:00:00Z" }
         ],
+        lentItems: [
+            { item: "USB-C Hub", borrower: "Brian K.", due: "Friday 4 PM", returned: false }
+        ],
+        campusDirectory: [
+            { name: "Campus Security Desk", phone: "+254700000911", role: "24/7 Emergency" },
+            { name: "Student Health Clinic", phone: "+254700000112", role: "Medical" },
+            { name: "ICT & Portal Helpdesk", phone: "+254700000200", role: "Tech Support" }
+        ],
+        amaQuestions: [],
+        tempLinks: [],
+        invoiceSeq: 42,
+        geoFence: { enabled: false, lat: -0.7813, lng: 35.3416, radiusKm: 2 },
         backend: {
             provider: "local", // "local" | "supabase"
             supabaseUrl: "",
@@ -47,9 +61,48 @@
                 facebook: "https://facebook.com/agabengeywo/",
                 bio: "Building smart digital systems, NFC workflows, and practical tech solutions.",
                 mode: "networking",
+                themePreset: "emerald",
                 availability: "hustle",
                 privacyMode: false,
                 revoked: false,
+                lostMode: false,
+                lostReward: "KES 1,000 Reward if found — Laptop / ID",
+                autoSchedule: false,
+                skillSwap: true,
+                swapOffer: "Web Design / Tech Help ↔ Photography or Promo",
+                changaTitle: "Campus Hackathon Kit Fund",
+                changaGoal: 5000,
+                changaRaised: 3200,
+                timetable: "Mon–Fri: Free 11:00 AM – 1:00 PM • Library Hub",
+                mapUrl: "https://maps.google.com/?q=Bomet+University",
+                openHour: 8,
+                closeHour: 18,
+                blockedDates: "Dec 25, Jan 1",
+                verifiedDomain: "smartcard.app",
+                warrantyBadge: "7-Day Free Revision",
+                depositNote: "50% Deposit to Start • 50% on Delivery",
+                orderStatus: "Ready for Pickup",
+                tipJar: "Buy Me a Chai • Till 543210",
+                loyaltyStamps: 2,
+                iceInfo: "Blood: O+ | Allergies: None | Next of Kin: +254700112233",
+                driverPlate: "KDM 420S • Silver",
+                hostInfo: "Check-out: 10:00 AM • Quiet hours 11 PM • Food: Java/Local Grill 200m",
+                clubInfo: "Tech & Innovation Club • Weekly Meetup Thu 4 PM",
+                projects: [
+                    { title: "SmartCard NFC Platform", url: "https://smartcard.agabe4013.workers.dev" },
+                    { title: "Campus Queue System", url: "https://github.com/" }
+                ],
+                flashDeal: { title: "20% Off Student Websites", endsAt: Date.now() + 86400000 },
+                socialLinks: {
+                    github: "https://github.com/",
+                    linkedin: "https://linkedin.com/",
+                    instagram: "https://instagram.com/",
+                    youtube: "https://youtube.com/"
+                },
+                marketplace: [
+                    { item: "UI/UX Starter Kit", price: "KES 500" },
+                    { item: "NFC Blank Card (NTAG215)", price: "KES 350" }
+                ],
                 mpesa: "Till 543210 • SmartCard Pay",
                 eventTitle: "Innovation & Tech Meetup Check-In",
                 slots: "Today 4:00 PM, Tomorrow 10:00 AM, Fri 2:00 PM",
@@ -92,6 +145,11 @@
                 availability: "available",
                 privacyMode: false,
                 revoked: false,
+                skillSwap: false,
+                swapOffer: "",
+                changaTitle: "Studio Equipment Fund",
+                changaGoal: 10000,
+                changaRaised: 4500,
                 mpesa: "Paybill 400200 • Acc: SMARTCARD",
                 eventTitle: "Client Discovery Session",
                 slots: "Mon 11:00 AM, Wed 3:00 PM",
@@ -133,6 +191,7 @@
         stats: {
             views: 14,
             clicks: { whatsapp: 4, call: 2, email: 1, social: 2, save: 3 },
+            paidCount: 2,
             referrals: { direct: 11, shared: 3 },
             devices: { mobile: 9, tablet: 2, desktop: 3 }
         },
@@ -161,6 +220,11 @@
                 ...parsed,
                 cards: mergedCards,
                 vault: { ...DEFAULT_STATE.vault, ...(parsed.vault || {}) },
+                geoFence: { ...DEFAULT_STATE.geoFence, ...(parsed.geoFence || {}) },
+                amaQuestions: Array.isArray(parsed.amaQuestions) ? parsed.amaQuestions : [],
+                tempLinks: Array.isArray(parsed.tempLinks) ? parsed.tempLinks : [],
+                lentItems: Array.isArray(parsed.lentItems) ? parsed.lentItems : clone(DEFAULT_STATE.lentItems),
+                campusDirectory: Array.isArray(parsed.campusDirectory) ? parsed.campusDirectory : clone(DEFAULT_STATE.campusDirectory),
                 nfcTags: Array.isArray(parsed.nfcTags) ? parsed.nfcTags : clone(DEFAULT_STATE.nfcTags),
                 auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : clone(DEFAULT_STATE.auditLogs),
                 subscription: { ...DEFAULT_STATE.subscription, ...(parsed.subscription || {}) },
@@ -322,6 +386,83 @@
         });
     }
 
+    async function sha256Hex(text) {
+        if (window.crypto?.subtle) {
+            const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(text)));
+            return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+        }
+        return String(text);
+    }
+
+    async function verifyPin(entered, storedHash, fallbackPlain) {
+        if (storedHash) {
+            return (await sha256Hex(entered)) === storedHash;
+        }
+        return entered === fallbackPlain;
+    }
+
+    async function syncCardToCloud(card) {
+        const { provider, supabaseUrl, supabaseAnonKey } = state.backend;
+        if (provider !== "supabase" || !supabaseUrl || !supabaseAnonKey) {
+            return { ok: false, error: "Supabase not configured — saved locally." };
+        }
+        try {
+            const res = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/cards`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Prefer: "resolution=merge-duplicates",
+                    apikey: supabaseAnonKey,
+                    Authorization: `Bearer ${supabaseAnonKey}`
+                },
+                body: JSON.stringify({
+                    user_id: "00000000-0000-0000-0000-000000000000",
+                    handle: card.handle,
+                    persona_label: card.persona,
+                    full_name: card.name,
+                    role: card.role,
+                    org_name: card.org,
+                    phone: card.phone,
+                    email: card.email,
+                    bio: card.bio,
+                    mode: card.mode,
+                    availability: card.availability,
+                    privacy_mode: card.privacyMode,
+                    revoked: card.revoked,
+                    mpesa_info: card.mpesa,
+                    event_title: card.eventTitle,
+                    extra_config: card
+                })
+            });
+            if (!res.ok) return { ok: false, error: `Cloud card sync HTTP ${res.status}` };
+            return { ok: true };
+        } catch {
+            return { ok: false, error: "Network unreachable — saved locally." };
+        }
+    }
+
+    async function fetchCardByHandle(handle) {
+        const { provider, supabaseUrl, supabaseAnonKey } = state.backend;
+        if (provider !== "supabase" || !supabaseUrl || !supabaseAnonKey) return null;
+        try {
+            const url = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/cards?handle=eq.${encodeURIComponent(handle)}&limit=1`;
+            const res = await fetch(url, {
+                headers: { apikey: supabaseAnonKey, Authorization: `Bearer ${supabaseAnonKey}` }
+            });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows[0]?.extra_config) return rows[0].extra_config;
+            return null;
+        } catch {
+            return null;
+        }
+    }
+
+    async function computeCardHash(card) {
+        const hex = await sha256Hex(`${card.handle}|${card.name}|${card.email}|${card.org}`);
+        return hex.slice(0, 8);
+    }
+
     window.SmartCardStore = {
         getState: () => state,
         saveState,
@@ -339,6 +480,18 @@
         syncLeadToCloud,
         resizeImageToDataUrl,
         logAudit,
+        computeCardHash,
+        sha256Hex,
+        verifyPin,
+        syncCardToCloud,
+        fetchCardByHandle,
+        exportBackupJson: () => JSON.stringify(state, null, 2),
+        importBackupJson: (jsonStr) => {
+            const parsed = JSON.parse(jsonStr);
+            if (!parsed || !Array.isArray(parsed.cards)) throw new Error("Invalid backup");
+            state = parsed;
+            saveState();
+        },
         onLiveSync: (cb) => {
             if (!liveChannel) return;
             liveChannel.onmessage = () => {

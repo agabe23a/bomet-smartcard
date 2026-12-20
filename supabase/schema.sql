@@ -50,6 +50,7 @@ create table if not exists cards (
     slots text,
     docs jsonb not null default '[]'::jsonb,
     review_url text,
+    extra_config jsonb not null default '{}'::jsonb,
     created_at timestamptz not null default now()
 );
 

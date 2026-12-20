@@ -25,6 +25,7 @@
     </a>
 
     <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="landing.html" class="nav-link" data-i18n="navHome">Home</a>
         <a href="index.html" class="nav-link active" data-i18n="navCard">Card</a>
         <a href="circles.html" class="nav-link" data-i18n="navCircles">Circles &amp; Team</a>
         <a href="wifi.html" class="nav-link" data-i18n="navWifi">Wi-Fi Pass</a>
@@ -71,18 +72,34 @@
 
             <div class="name-row">
                 <h1 id="cardName">AGABE NGEYWO</h1>
-                <span id="verifiedBadge" class="verified-badge" title="Verified SmartCard Identity">✓</span>
+                <button type="button" id="verifiedBadge" class="verified-badge" style="border:none;cursor:pointer;" title="Verify Card Integrity">✓</button>
             </div>
             <p class="role" id="cardRole"></p>
-            <p class="org"><span id="cardHandle"></span> • <span id="cardOrgName"></span></p>
+            <p class="org"><span id="cardHandle"></span> • <span id="cardOrgName"></span> <span id="openStatusBadge" class="tag" style="margin-left:4px;"></span></p>
             <p class="bio" id="cardBio"></p>
 
             <!-- Verified Credentials & Youth Skills -->
             <div class="cred-row" id="credRow"></div>
             <div class="skills-row" id="skillsRow"></div>
 
-            <!-- Error Banner (e.g., Card Not Found / Revoked) -->
+            <!-- Error Banner (e.g., Card Not Found / Revoked / Expired) -->
             <div id="cardErrorBanner" class="error-banner" hidden role="alert"></div>
+
+            <!-- Lost & Found Campus Mode -->
+            <div id="lostBanner" class="error-banner" hidden></div>
+
+            <!-- Flash Deal Countdown -->
+            <div id="flashBanner" class="flash-banner" hidden>
+                <span id="flashTitle"></span>
+                <span id="flashTimer"></span>
+            </div>
+
+            <!-- Timetable & Service Warranty -->
+            <div id="timetableBox" class="widget-box" hidden>
+                <div class="widget-title">Schedule, Location &amp; Guarantee</div>
+                <p id="timetableText" style="font-size:12.5px;"></p>
+                <a id="mapPinLink" href="#" target="_blank" rel="noopener noreferrer" class="mini-btn" style="display:inline-block; margin-top:8px;" hidden>📍 Open Location Pin</a>
+            </div>
 
             <!-- Privacy Shield -->
             <div id="privacyBadge" class="privacy-banner" hidden>
@@ -99,11 +116,34 @@
                 <ul class="notice-list" id="noticeList"></ul>
             </div>
 
-            <!-- Youth Hustle Price Menu / Mini-Catalog -->
+            <!-- Youth Hustle Price Menu / Interactive Estimator -->
             <div id="servicesPanel" class="widget-box" hidden>
-                <div class="widget-title" data-i18n="servicesHeading">Hustle &amp; Services Menu</div>
+                <div class="widget-title" data-i18n="servicesHeading">Hustle &amp; Services Estimator</div>
                 <div class="service-list" id="servicesList"></div>
+                <div id="estimatorBar" class="mode-panel-row" style="margin-top:10px; font-weight:700;" hidden>
+                    <span id="estimatorTotal">Total: KES 0</span>
+                    <button type="button" id="orderEstimateBtn" class="mini-btn">Order Selected</button>
+                </div>
+                <div id="orderStatusLine" style="font-size:12px; margin-top:8px; color:var(--text-muted);" hidden></div>
+                <div id="loyaltyRow" class="mode-panel-row" style="margin-top:8px; font-size:12px;">
+                    <span id="loyaltyText">Loyalty Stamps: 0 / 5</span>
+                    <button type="button" id="addStampBtn" class="mini-btn">+ Collect Stamp</button>
+                </div>
+                <div id="skillSwapBanner" class="privacy-banner" style="margin-top:10px; margin-bottom:0; background:rgba(37,211,102,0.16); border-color:rgba(37,211,102,0.45);" hidden></div>
+                <div class="utility-row" style="margin-top:10px;">
+                    <button type="button" id="downloadQuoteBtn" class="mini-btn">Receipt / Quote #INV</button>
+                    <button type="button" id="openTipBtn" class="mini-btn">☕ Buy Me a Chai</button>
+                </div>
             </div>
+
+            <!-- Campus Marketplace -->
+            <div id="marketPanel" class="widget-box" hidden>
+                <div class="widget-title">Campus Marketplace</div>
+                <div class="service-list" id="marketList"></div>
+            </div>
+
+            <!-- Multi-Link Social Grid -->
+            <div id="socialGrid" class="social-grid"></div>
 
             <!-- Quick Slot Booking -->
             <div id="slotsPanel" class="widget-box" hidden>
@@ -157,7 +197,10 @@
                     <button type="button" id="openReviewBtn" class="btn utility">
                         <span data-i18n="review">Rate / Review</span>
                     </button>
-                    <button type="button" id="openVaultBtn" class="btn utility full-span">
+                    <button type="button" id="openAmaBtn" class="btn utility">
+                        <span>Ask Anonymously</span>
+                    </button>
+                    <button type="button" id="openVaultBtn" class="btn utility">
                         <span data-i18n="vaultBtn">🔒 Unlock Private Vault</span>
                     </button>
                 </div>
@@ -282,6 +325,36 @@
             <label class="full">Amount (KES) <input type="number" id="payAmount" min="10" placeholder="500" required></label>
             <button type="submit" class="btn whatsapp full">Send Pay Request</button>
         </form>
+    </div>
+</div>
+
+<!-- MODAL: ANONYMOUS Q&A -->
+<div id="amaModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3>Ask Me Anything (Anonymous)</h3>
+            <button type="button" class="close-modal" data-close="amaModal">&times;</button>
+        </div>
+        <p class="muted">Your name is never recorded. Ask about services, campus help, or collabs.</p>
+        <form id="amaForm" class="form-grid">
+            <label class="full">Your Question
+                <textarea id="amaQuestion" rows="3" placeholder="Ask anything..." required></textarea>
+            </label>
+            <button type="submit" class="btn whatsapp full">Send Anonymously</button>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: TRUST & INTEGRITY VERIFICATION -->
+<div id="trustModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3>SmartCard Trust &amp; Integrity</h3>
+            <button type="button" class="close-modal" data-close="trustModal">&times;</button>
+        </div>
+        <p class="muted">Verified SHA-256 Identity Fingerprint:</p>
+        <p style="font-family:monospace; font-size:15px; font-weight:800; margin-bottom:14px;" id="trustHashText"></p>
+        <button type="button" id="reportCardBtn" class="btn utility full">Report Suspicious Activity</button>
     </div>
 </div>
 

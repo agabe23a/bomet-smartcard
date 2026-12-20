@@ -16,6 +16,54 @@
 
         document.getElementById("inputMpesa").value = card.mpesa || "";
         document.getElementById("inputEventTitle").value = card.eventTitle || "";
+        document.getElementById("inputChangaTitle").value = card.changaTitle || "";
+        document.getElementById("inputChangaGoal").value = card.changaGoal || 5000;
+        const swapBtn = document.getElementById("toggleSwapBtn");
+        swapBtn.textContent = `Skill Swap: ${card.skillSwap ? "ON" : "OFF"}`;
+        swapBtn.classList.toggle("active", Boolean(card.skillSwap));
+        document.getElementById("inputSwapOffer").value = card.swapOffer || "";
+
+        document.body.dataset.preset = card.themePreset || "emerald";
+        const autoBtn = document.getElementById("toggleAutoSchedBtn");
+        autoBtn.textContent = `Auto-Schedule: ${card.autoSchedule ? "ON" : "OFF"}`;
+        autoBtn.classList.toggle("active", Boolean(card.autoSchedule));
+
+        const lostBtn = document.getElementById("toggleLostBtn");
+        lostBtn.textContent = `Lost Mode: ${card.lostMode ? "ON" : "OFF"}`;
+        lostBtn.classList.toggle("active", Boolean(card.lostMode));
+
+        const geoBtn = document.getElementById("toggleGeoBtn");
+        geoBtn.textContent = `Geo-Fence: ${state.geoFence?.enabled ? "ON" : "OFF"}`;
+        geoBtn.classList.toggle("active", Boolean(state.geoFence?.enabled));
+
+        document.getElementById("inputTimetable").value = card.timetable || "";
+        document.getElementById("inputWarranty").value = card.warrantyBadge || "";
+        document.getElementById("selectOrderStatus").value = card.orderStatus || "";
+        document.getElementById("inputFlashTitle").value = card.flashDeal?.title || "";
+        document.getElementById("inputTipJar").value = card.tipJar || "";
+        document.getElementById("inputMarketplace").value = (card.marketplace || []).map((m) => `${m.item} | ${m.price}`).join("\n");
+
+        const presets = [
+            { id: "emerald", color: "#0b5d2a" }, { id: "ocean", color: "#0284c7" },
+            { id: "sunset", color: "#ea580c" }, { id: "midnight", color: "#0f172a" },
+            { id: "gold", color: "#b45309" }, { id: "purple", color: "#9333ea" },
+            { id: "rose", color: "#e11d48" }, { id: "slate", color: "#52525b" }
+        ];
+        document.getElementById("themeSwatches").innerHTML = presets
+            .map((pr) => `<button type="button" class="swatch ${(card.themePreset || "emerald") === pr.id ? "active" : ""}" data-preset="${pr.id}" style="background:${pr.color}" title="${pr.id}"></button>`)
+            .join("");
+        document.querySelectorAll(".swatch").forEach((sw) => {
+            sw.addEventListener("click", () => {
+                S.getActiveCard().themePreset = sw.dataset.preset;
+                S.saveState();
+                render();
+                S.showToast(`Theme set to ${sw.dataset.preset}`);
+            });
+        });
+
+        document.getElementById("amaInboxList").innerHTML = (state.amaQuestions || []).length
+            ? state.amaQuestions.map((q) => `<li class="lead-item"><div><strong>${S.escapeHtml(q.question)}</strong><small>${new Date(q.time).toLocaleString()}</small></div></li>`).join("")
+            : `<li class="lead-item"><span>No anonymous questions yet.</span></li>`;
         document.getElementById("inputNotices").value = (card.noticeboard || []).join("\n");
         document.getElementById("inputCredentials").value = (card.credentials || []).join(", ");
         document.getElementById("inputSkills").value = (card.skills || []).join(", ");
@@ -23,12 +71,13 @@
         document.getElementById("inputSlots").value = card.slots || "";
         document.getElementById("inputReviewUrl").value = card.reviewUrl || "";
 
-        // Analytics
+        // Analytics & Conversion Funnel
         const clicks = state.stats.clicks;
         const totalClicks = Object.values(clicks).reduce((a, b) => a + b, 0);
         document.getElementById("statViews").textContent = state.stats.views;
         document.getElementById("statClicks").textContent = totalClicks;
-        document.getElementById("statReferrals").textContent = state.stats.referrals.shared;
+        document.getElementById("statLeads").textContent = state.leads.length;
+        document.getElementById("statPaid").textContent = state.stats.paidCount || 0;
 
         const maxVal = Math.max(1, ...Object.values(clicks));
         const labels = { whatsapp: "WhatsApp", call: "Phone Call", email: "Email", social: "Social", save: "Save Contact (.vcf)" };
@@ -66,15 +115,60 @@
         document.getElementById("editEmail").value = card.email || "";
         document.getElementById("editBio").value = card.bio || "";
 
-        // CRM & Smart Follow-Up Drafts
+        // CRM, 48h Follow-Up Reminders & Paid Toggle
         const leadsList = document.getElementById("leadsList");
         leadsList.innerHTML = state.leads.length
-            ? state.leads.map((l) => {
+            ? state.leads.map((l, idx) => {
                 const draft = encodeURIComponent(l.followupDraft || `Hi ${l.name}, great connecting!`);
                 const waUrl = l.phone && l.phone !== "-" ? `https://wa.me/${S.formatWaDigits(l.phone)}?text=${draft}` : "#";
-                return `<li class="lead-item"><div><strong>${S.escapeHtml(l.name)}</strong><small>${S.escapeHtml(l.phone)} • ${S.escapeHtml(l.note || "")}</small></div>${waUrl !== "#" ? `<a class="mini-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">Send Follow-Up</a>` : ""}</li>`;
+                const ageHrs = (Date.now() - new Date(l.time).getTime()) / 3600000;
+                const needsFollowup = !l.followedUp && ageHrs >= 48;
+                return `<li class="lead-item">
+                    <div>
+                        <strong>${S.escapeHtml(l.name)} ${needsFollowup ? '<span class="tag pro">48h Due</span>' : ""} ${l.paid ? '<span class="tag">PAID</span>' : ""}</strong>
+                        <small>${S.escapeHtml(l.phone)} • ${S.escapeHtml(l.note || "")}</small>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" class="mini-btn mark-paid-btn" data-idx="${idx}">${l.paid ? "Paid ✓" : "Mark Paid"}</button>
+                        ${waUrl !== "#" ? `<a class="mini-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer">Follow-Up</a>` : ""}
+                    </div>
+                </li>`;
             }).join("")
             : `<li class="lead-item"><span>No leads captured yet.</span></li>`;
+
+        document.querySelectorAll(".mark-paid-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const lead = state.leads[Number(btn.dataset.idx)];
+                if (!lead) return;
+                lead.paid = !lead.paid;
+                state.stats.paidCount = state.leads.filter((x) => x.paid).length;
+                S.saveState();
+                render();
+            });
+        });
+
+        // Lent Items & Special Mode Details
+        document.getElementById("lentItemsList").innerHTML = (state.lentItems || []).length
+            ? state.lentItems.map((it, idx) => `
+                <li class="lead-item">
+                    <div>
+                        <strong>${S.escapeHtml(it.item)} ${it.returned ? "(Returned)" : ""}</strong>
+                        <small>${S.escapeHtml(it.borrower)} • Due: ${S.escapeHtml(it.due)}</small>
+                    </div>
+                    <button type="button" class="mini-btn toggle-lent-btn" data-idx="${idx}">${it.returned ? "Undo" : "Returned"}</button>
+                </li>`).join("")
+            : `<li class="lead-item"><span>No lent items tracked.</span></li>`;
+
+        document.querySelectorAll(".toggle-lent-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const item = state.lentItems[Number(btn.dataset.idx)];
+                if (item) { item.returned = !item.returned; S.saveState(); render(); }
+            });
+        });
+
+        document.getElementById("inputIceInfo").value = card.iceInfo || "";
+        document.getElementById("inputDriverPlate").value = card.driverPlate || "";
+        document.getElementById("inputMapUrl").value = card.mapUrl || "";
 
         // Premium & Backend
         document.querySelectorAll(".tier-box").forEach((b) => b.classList.toggle("active", b.dataset.plan === state.subscription.plan));
@@ -206,6 +300,101 @@
         };
         bindCardInput("inputMpesa", (c, v) => { c.mpesa = v; });
         bindCardInput("inputEventTitle", (c, v) => { c.eventTitle = v; });
+        bindCardInput("inputChangaTitle", (c, v) => { c.changaTitle = v; });
+        bindCardInput("inputChangaGoal", (c, v) => { c.changaGoal = Number(v) || 5000; });
+        bindCardInput("inputSwapOffer", (c, v) => { c.swapOffer = v; });
+
+        document.getElementById("toggleSwapBtn").addEventListener("click", () => {
+            const c = S.getActiveCard();
+            c.skillSwap = !c.skillSwap;
+            S.saveState();
+            render();
+        });
+
+        document.getElementById("toggleAutoSchedBtn").addEventListener("click", () => {
+            const c = S.getActiveCard();
+            c.autoSchedule = !c.autoSchedule;
+            S.saveState();
+            render();
+        });
+
+        document.getElementById("toggleLostBtn").addEventListener("click", () => {
+            const c = S.getActiveCard();
+            c.lostMode = !c.lostMode;
+            S.logAudit(`${c.lostMode ? "Enabled" : "Disabled"} Lost & Found mode`);
+            S.saveState();
+            render();
+        });
+
+        document.getElementById("toggleGeoBtn").addEventListener("click", () => {
+            state.geoFence.enabled = !state.geoFence.enabled;
+            if (state.geoFence.enabled && navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition((pos) => {
+                    state.geoFence.lat = pos.coords.latitude;
+                    state.geoFence.lng = pos.coords.longitude;
+                    S.saveState();
+                    S.showToast("Geo-fence locked to your current venue!");
+                }, () => S.showToast("Location denied — using default coordinates.", true));
+            }
+            S.saveState();
+            render();
+        });
+
+        bindCardInput("inputTimetable", (c, v) => { c.timetable = v; });
+        bindCardInput("inputWarranty", (c, v) => { c.warrantyBadge = v; });
+        document.getElementById("selectOrderStatus").addEventListener("change", (e) => {
+            S.getActiveCard().orderStatus = e.target.value;
+            S.saveState();
+        });
+        bindCardInput("inputFlashTitle", (c, v) => {
+            c.flashDeal = { title: v, endsAt: Date.now() + 86400000 };
+        });
+        bindCardInput("inputTipJar", (c, v) => { c.tipJar = v; });
+        bindCardInput("inputMarketplace", (c, v) => {
+            c.marketplace = v.split("\n").map((line) => {
+                const [item, price] = line.split("|").map((x) => (x || "").trim());
+                return item ? { item, price: price || "Ask" } : null;
+            }).filter(Boolean);
+        });
+
+        document.getElementById("createOnceLinkBtn").addEventListener("click", async () => {
+            const token = `once_${Math.random().toString(36).slice(2, 10)}`;
+            state.tempLinks.unshift({ token, used: false, expiresAt: Date.now() + 86400000 });
+            S.logAudit(`Created 1-time link ${token}`);
+            S.saveState();
+            const url = `${window.location.origin}/index.html?card=${encodeURIComponent(S.getActiveCard().handle)}&once=${token}`;
+            await S.copyText(url);
+            S.showToast("1-Time self-destructing link copied!");
+        });
+
+        document.getElementById("downloadStoryBtn").addEventListener("click", () => {
+            const c = S.getActiveCard();
+            const canvas = document.createElement("canvas");
+            canvas.width = 1080; canvas.height = 1920;
+            const ctx = canvas.getContext("2d");
+            const grad = ctx.createLinearGradient(0, 0, 1080, 1920);
+            grad.addColorStop(0, "#062412"); grad.addColorStop(1, "#118c44");
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1920);
+            ctx.fillStyle = "#25D366"; ctx.font = "bold 42px system-ui"; ctx.fillText("SMARTCARD", 100, 220);
+            ctx.fillStyle = "#ffffff"; ctx.font = "bold 76px system-ui"; ctx.fillText(c.name, 100, 380);
+            ctx.fillStyle = "#d7ffd7"; ctx.font = "40px system-ui"; ctx.fillText(c.role, 100, 460);
+            ctx.fillText(c.handle, 100, 540);
+            ctx.fillStyle = "#ffffff"; ctx.font = "36px system-ui"; ctx.fillText("Scan or Tap my SmartCard to connect!", 100, 1680);
+            const a = document.createElement("a");
+            a.href = canvas.toDataURL("image/png");
+            a.download = "smartcard-story-1080x1920.png";
+            a.click();
+            S.showToast("1080×1920 Story graphic downloaded!");
+        });
+
+        document.getElementById("polishBioBtn").addEventListener("click", () => {
+            const role = document.getElementById("editRole").value.trim() || "Innovator";
+            const org = document.getElementById("editOrg").value.trim() || "SmartCard";
+            const raw = document.getElementById("editBio").value.trim();
+            const base = raw ? raw.replace(/\.+$/, "") : "Helping people and teams solve real problems fast";
+            document.getElementById("editBio").value = `${role} at ${org}. ${base} — tap below to connect, book a slot, or collaborate!`;
+            S.showToast("Pitch polished! Click Save Card Changes to publish.");
+        });
         bindCardInput("inputNotices", (c, v) => { c.noticeboard = v.split("\n").map((s) => s.trim()).filter(Boolean); });
         bindCardInput("inputCredentials", (c, v) => { c.credentials = v.split(",").map((s) => s.trim()).filter(Boolean); });
         bindCardInput("inputSkills", (c, v) => { c.skills = v.split(",").map((s) => s.trim()).filter(Boolean); });
@@ -346,6 +535,58 @@
             a.click();
         });
 
+        bindCardInput("inputIceInfo", (c, v) => { c.iceInfo = v; });
+        bindCardInput("inputDriverPlate", (c, v) => { c.driverPlate = v; });
+        bindCardInput("inputMapUrl", (c, v) => { c.mapUrl = v; });
+
+        document.getElementById("lentForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const item = document.getElementById("lentItemName").value.trim();
+            const borrower = document.getElementById("lentBorrower").value.trim();
+            state.lentItems.unshift({ item, borrower, due: "Soon", returned: false });
+            S.saveState();
+            e.target.reset();
+            render();
+            S.showToast("Lent item logged!");
+        });
+
+        document.getElementById("syncCardBtn").addEventListener("click", async () => {
+            const res = await S.syncCardToCloud(S.getActiveCard());
+            if (res.ok) S.showToast("Card synced to Supabase Cloud!");
+            else S.showToast(res.error, true);
+        });
+
+        document.getElementById("copyEmailSigBtn").addEventListener("click", async () => {
+            const c = S.getActiveCard();
+            const sig = `<div style="font-family:Arial,sans-serif;border-left:4px solid #0b5d2a;padding-left:10px;"><strong>${c.name}</strong><br>${c.role} • ${c.org}<br>${c.phone} | ${c.email}<br><a href="${window.location.origin}/index.html?card=${encodeURIComponent(c.handle)}">View My SmartCard</a></div>`;
+            await S.copyText(sig);
+            S.showToast("HTML Email Signature copied!");
+        });
+
+        document.getElementById("exportBackupBtn").addEventListener("click", () => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(new Blob([S.exportBackupJson()], { type: "application/json" }));
+            a.download = `smartcard-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            S.showToast("Full backup downloaded!");
+        });
+
+        document.getElementById("importBackupFile").addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    S.importBackupJson(reader.result);
+                    render();
+                    S.showToast("Workspace restored from backup!");
+                } catch {
+                    S.showToast("Invalid backup JSON file.", true);
+                }
+            };
+            reader.readAsText(file);
+        });
+
         document.getElementById("downloadPrintCardBtn").addEventListener("click", () => {
             try {
                 const a = document.createElement("a");
@@ -377,9 +618,13 @@
             render();
         });
 
-        document.getElementById("inputStudioPin").addEventListener("input", (e) => {
+        document.getElementById("inputStudioPin").addEventListener("input", async (e) => {
             const v = e.target.value.trim();
-            if (v) { state.studioPin = v; S.saveState(); }
+            if (v) {
+                state.studioPin = v;
+                state.studioPinHash = await S.sha256Hex(v);
+                S.saveState();
+            }
         });
 
         document.getElementById("inputStkEndpoint").addEventListener("input", (e) => {
@@ -424,7 +669,12 @@
         });
 
         // Vault Inputs
-        document.getElementById("inputVaultPin").addEventListener("input", (e) => { state.vault.pin = e.target.value.trim(); S.saveState(); });
+        document.getElementById("inputVaultPin").addEventListener("input", async (e) => {
+            const v = e.target.value.trim();
+            state.vault.pin = v;
+            state.vault.pinHash = v ? await S.sha256Hex(v) : "";
+            S.saveState();
+        });
         document.getElementById("inputVaultTitle").addEventListener("input", (e) => { state.vault.title = e.target.value; S.saveState(); });
         document.getElementById("inputVaultSecret").addEventListener("input", (e) => { state.vault.secret = e.target.value; S.saveState(); });
 
@@ -502,10 +752,11 @@
                 }
             });
         }
-        document.getElementById("pinForm").addEventListener("submit", (e) => {
+        document.getElementById("pinForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const entered = document.getElementById("pinInput").value.trim();
-            if (entered === (state.studioPin || "1234")) {
+            const ok = await S.verifyPin(entered, state.studioPinHash, state.studioPin || "1234");
+            if (ok) {
                 sessionStorage.setItem("smartcard_studio_unlocked", "1");
                 pinModal.hidden = true;
                 S.logAudit("Unlocked Studio via PIN");

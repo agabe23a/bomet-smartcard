@@ -1,6 +1,7 @@
-const CACHE_NAME = "smartcard-v5";
+const CACHE_NAME = "smartcard-v8";
 const ASSETS = [
   "./",
+  "./landing.html",
   "./index.html",
   "./studio.html",
   "./wifi.html",

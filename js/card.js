@@ -2,7 +2,7 @@
     const S = window.SmartCardStore;
     const I18N = {
         en: {
-            navCard: "Card", navCircles: "Circles & Team", navWifi: "Wi-Fi Pass", navStudio: "Studio", createCard: "+ Create Card",
+            navHome: "Home", navCard: "Card", navCircles: "Circles & Team", navWifi: "Wi-Fi Pass", navStudio: "Studio", createCard: "+ Create Card",
             whatsapp: "WhatsApp Me", call: "Call Me", email: "Send Email",
             save: "Save My Contact (.vcf)", exchange: "Share Your Contact Back",
             copy: "Copy Number", wifi: "Guest Wi-Fi", refer: "Refer & Share", review: "Rate / Review", vaultBtn: "🔒 Unlock Private Vault",
@@ -12,11 +12,11 @@
             privacyText: "Event Privacy Mode active — direct number hidden",
             modeBizTitle: "Business & Instant Pay", modeEventTitle: "Live Event / Check-In", modeQueueTitle: "Digital Queue Ticket",
             btnCopy: "Copy", btnCheckIn: "Check In", btnTakeTicket: "Take Ticket",
-            modes: { networking: "Networking", business: "Business & Pay", event: "Event Check-In", queue: "Queue Mode" },
+            modes: { networking: "Networking", business: "Business & Pay", event: "Event Check-In", queue: "Queue Mode", changa: "Group Changa" },
             avail: { available: "Available", hustle: "Open for Gigs / Hustle", meeting: "In a Meeting", class: "In Lectures / Busy", text: "Text / WhatsApp Only" }
         },
         sw: {
-            navCard: "Kadi", navCircles: "Vikundi & Timu", navWifi: "Pasi ya Wi-Fi", navStudio: "Studio", createCard: "+ Unda Kadi",
+            navHome: "Nyumbani", navCard: "Kadi", navCircles: "Vikundi & Timu", navWifi: "Pasi ya Wi-Fi", navStudio: "Studio", createCard: "+ Unda Kadi",
             whatsapp: "Nitumie WhatsApp", call: "Nipigie Simu", email: "Tuma Barua Pepe",
             save: "Hifadhi Namba (.vcf)", exchange: "Shiriki Mawasiliano Yako",
             copy: "Nakili Namba", wifi: "Wi-Fi ya Wageni", refer: "Alika & Shiriki", review: "Toa Maoni", vaultBtn: "🔒 Fungua Siri (Vault)",
@@ -30,7 +30,7 @@
             avail: { available: "Napatikana", hustle: "Niko Tayari kwa Kazi", meeting: "Niko Kikaoni", class: "Darasa / Shughuli", text: "WhatsApp Tu" }
         },
         fr: {
-            navCard: "Carte", navCircles: "Cercles & Équipe", navWifi: "Pass Wi-Fi", navStudio: "Studio", createCard: "+ Créer Carte",
+            navHome: "Accueil", navCard: "Carte", navCircles: "Cercles & Équipe", navWifi: "Pass Wi-Fi", navStudio: "Studio", createCard: "+ Créer Carte",
             whatsapp: "Écrire sur WhatsApp", call: "Appeler", email: "Envoyer un Email",
             save: "Enregistrer (.vcf)", exchange: "Partager Votre Contact",
             copy: "Copier Numéro", wifi: "Wi-Fi Invité", refer: "Parrainer & Partager", review: "Noter / Avis", vaultBtn: "🔒 Coffre Privé",
@@ -46,6 +46,17 @@
     };
 
     let activeAudio = null;
+    let flashInterval = null;
+
+    function applyScheduledMode(card) {
+        if (!card.autoSchedule) return card.mode;
+        const now = new Date();
+        const day = now.getDay();
+        const hr = now.getHours();
+        if (day === 0 || day === 6) return "networking";
+        if (hr >= 9 && hr < 17) return "business";
+        return "networking";
+    }
 
     function renderLanguage() {
         const state = S.getState();
@@ -66,6 +77,9 @@
         const card = S.getActiveCard();
         const dict = I18N[state.lang] || I18N.en;
 
+        document.body.dataset.preset = card.themePreset || "emerald";
+        const effectiveMode = applyScheduledMode(card);
+
         // Persona Switcher ("Switch Hat")
         document.getElementById("personaBar").innerHTML = state.cards
             .filter((c) => !c.revoked)
@@ -85,6 +99,14 @@
         document.getElementById("cardRole").textContent = card.role;
         document.getElementById("cardHandle").textContent = card.handle;
         document.getElementById("cardOrgName").textContent = card.org;
+
+        // Live Open Now / Closed status
+        const hr = new Date().getHours();
+        const isOpen = hr >= (card.openHour ?? 8) && hr < (card.closeHour ?? 18);
+        const openBadge = document.getElementById("openStatusBadge");
+        openBadge.textContent = isOpen ? "Open Now" : "Closed";
+        openBadge.style.borderColor = isOpen ? "#25D366" : "#f59e0b";
+
         document.getElementById("cardBio").textContent = card.bio;
         document.getElementById("verifiedBadge").hidden = !state.subscription.verifiedBadge;
         document.getElementById("whiteLabelFooter").hidden = Boolean(state.subscription.whiteLabel);
@@ -117,13 +139,21 @@
             .map((sk) => `<span class="skill-tag">#${S.escapeHtml(sk)}</span>`)
             .join("");
 
-        // Mode Badge & Panel (Networking / Business / Event / Digital Queue)
-        document.getElementById("activeModeBadge").textContent = (dict.modes && dict.modes[card.mode]) || "Networking";
+        // Mode Badge & Panel (All Modes)
+        const modeLabels = {
+            ...dict.modes,
+            internship: "Internship Mode",
+            ice: "ICE Emergency",
+            driver: "Driver Contact",
+            host: "Guest Welcome",
+            club: "Club Signup"
+        };
+        document.getElementById("activeModeBadge").textContent = modeLabels[effectiveMode] || "Networking";
         const panel = document.getElementById("modePanel");
         panel.className = "mode-panel";
         panel.innerHTML = "";
 
-        if (card.mode === "business") {
+        if (effectiveMode === "business") {
             panel.classList.add("visible");
             panel.innerHTML = `
                 <div class="mode-panel-title">${dict.modeBizTitle}</div>
@@ -142,7 +172,7 @@
                 document.getElementById("payTargetInfo").textContent = card.mpesa;
                 document.getElementById("payModal").hidden = false;
             });
-        } else if (card.mode === "event") {
+        } else if (effectiveMode === "event") {
             panel.classList.add("visible");
             panel.innerHTML = `
                 <div class="mode-panel-title">${dict.modeEventTitle}</div>
@@ -154,7 +184,7 @@
                 document.getElementById("leadNote").value = `Checked in: ${card.eventTitle}`;
                 document.getElementById("exchangeModal").hidden = false;
             });
-        } else if (card.mode === "queue") {
+        } else if (effectiveMode === "queue") {
             panel.classList.add("visible");
             panel.innerHTML = `
                 <div class="mode-panel-title">${dict.modeQueueTitle}</div>
@@ -169,24 +199,176 @@
                 renderCard();
                 S.showToast(`Your Queue Ticket is #${ticketNum}!`);
             });
+        } else if (effectiveMode === "changa") {
+            const goal = Math.max(1, Number(card.changaGoal || 5000));
+            const raised = Number(card.changaRaised || 0);
+            const pct = Math.min(100, Math.round((raised / goal) * 100));
+            panel.classList.add("visible");
+            panel.innerHTML = `
+                <div class="mode-panel-title">Split-Pay / Group Changa</div>
+                <p style="font-size:13px; margin-bottom:6px;"><strong>${S.escapeHtml(card.changaTitle || "Group Fund")}</strong> — KES ${raised.toLocaleString()} / ${goal.toLocaleString()} (${pct}%)</p>
+                <div class="bar-track" style="margin-bottom:8px;"><div class="bar-fill" style="width:${pct}%"></div></div>
+                <div class="mode-panel-row">
+                    <span>${S.escapeHtml(card.mpesa)}</span>
+                    <button type="button" class="mini-btn" id="changaPayBtn">Contribute</button>
+                </div>`;
+            document.getElementById("changaPayBtn").addEventListener("click", () => {
+                document.getElementById("payTargetInfo").textContent = `${card.changaTitle} • ${card.mpesa}`;
+                document.getElementById("payModal").hidden = false;
+            });
+        } else if (effectiveMode === "internship") {
+            panel.classList.add("visible");
+            const projHtml = (card.projects || []).map((pr) => `<a class="chip-btn" href="${S.escapeHtml(pr.url)}" target="_blank" rel="noopener noreferrer">${S.escapeHtml(pr.title)}</a>`).join("");
+            panel.innerHTML = `
+                <div class="mode-panel-title">Internship &amp; Project Showcase</div>
+                <p style="font-size:12.5px; margin-bottom:8px;">Open for industrial attachment &amp; junior dev roles.</p>
+                <div class="chip-row">${projHtml}</div>`;
+        } else if (effectiveMode === "ice") {
+            panel.classList.add("visible");
+            panel.innerHTML = `
+                <div class="mode-panel-title">🚑 In Case of Emergency (ICE)</div>
+                <p style="font-size:13px;">${S.escapeHtml(card.iceInfo || "Add emergency info in Studio")}</p>`;
+        } else if (effectiveMode === "driver") {
+            panel.classList.add("visible");
+            panel.innerHTML = `
+                <div class="mode-panel-title">🚗 Vehicle / Parking Alert</div>
+                <div class="mode-panel-row">
+                    <span>${S.escapeHtml(card.driverPlate || "Vehicle")}</span>
+                    <button type="button" class="mini-btn" id="pingDriverBtn">Message Driver</button>
+                </div>`;
+            document.getElementById("pingDriverBtn").addEventListener("click", () => {
+                const msg = encodeURIComponent(`Hi, I'm next to your vehicle (${card.driverPlate}) — could you please move or check your car?`);
+                window.open(`https://wa.me/${S.formatWaDigits(card.phone)}?text=${msg}`, "_blank", "noopener,noreferrer");
+            });
+        } else if (effectiveMode === "host") {
+            panel.classList.add("visible");
+            panel.innerHTML = `
+                <div class="mode-panel-title">🏡 Guest House / Airbnb Welcome</div>
+                <p style="font-size:12.5px; margin-bottom:8px;">${S.escapeHtml(card.hostInfo || "")}</p>
+                <a href="wifi.html" class="mini-btn">Open Guest Wi-Fi Pass</a>`;
+        } else if (effectiveMode === "club") {
+            panel.classList.add("visible");
+            panel.innerHTML = `
+                <div class="mode-panel-title">🎓 Campus Club Signup</div>
+                <div class="mode-panel-row">
+                    <span>${S.escapeHtml(card.clubInfo || "")}</span>
+                    <button type="button" class="mini-btn" id="joinClubBtn">Join Club</button>
+                </div>`;
+            document.getElementById("joinClubBtn").addEventListener("click", () => {
+                document.getElementById("leadNote").value = `Club Signup: ${card.clubInfo || "Member"}`;
+                document.getElementById("exchangeModal").hidden = false;
+            });
         }
+
+        // Lost & Found Mode
+        const lostEl = document.getElementById("lostBanner");
+        if (card.lostMode) {
+            lostEl.hidden = false;
+            lostEl.textContent = `🚨 LOST ITEM ALERT: ${card.lostReward || "Please tap WhatsApp or Email to return!"}`;
+        } else {
+            lostEl.hidden = true;
+        }
+
+        // Flash Deal Countdown
+        clearInterval(flashInterval);
+        const flashEl = document.getElementById("flashBanner");
+        if (card.flashDeal && card.flashDeal.title && card.flashDeal.endsAt > Date.now()) {
+            flashEl.hidden = false;
+            document.getElementById("flashTitle").textContent = `⚡ ${card.flashDeal.title}`;
+            const tick = () => {
+                const diff = Math.max(0, card.flashDeal.endsAt - Date.now());
+                const h = String(Math.floor(diff / 3600000)).padStart(2, "0");
+                const m = String(Math.floor((diff % 3600000) / 60000)).padStart(2, "0");
+                const s = String(Math.floor((diff % 60000) / 1000)).padStart(2, "0");
+                document.getElementById("flashTimer").textContent = `${h}:${m}:${s}`;
+                if (diff <= 0) { flashEl.hidden = true; clearInterval(flashInterval); }
+            };
+            tick();
+            flashInterval = setInterval(tick, 1000);
+        } else {
+            flashEl.hidden = true;
+        }
+
+        // Timetable, Map Pin & Warranty
+        const ttBox = document.getElementById("timetableBox");
+        const ttParts = [card.timetable, card.warrantyBadge ? `🛡️ ${card.warrantyBadge}` : "", card.depositNote ? `💳 ${card.depositNote}` : ""].filter(Boolean);
+        ttBox.hidden = ttParts.length === 0 && !card.mapUrl;
+        document.getElementById("timetableText").textContent = ttParts.join("  •  ");
+        const mapLink = document.getElementById("mapPinLink");
+        if (card.mapUrl) { mapLink.hidden = false; mapLink.href = card.mapUrl; } else { mapLink.hidden = true; }
 
         // Noticeboard
         const notices = (card.noticeboard || []).filter(Boolean);
         document.getElementById("noticePanel").hidden = notices.length === 0;
         document.getElementById("noticeList").innerHTML = notices.map((n) => `<li>${S.escapeHtml(n)}</li>`).join("");
 
-        // Youth Hustle Services Menu
+        // Youth Hustle Interactive Price Estimator & Loyalty Stamps
         const services = (card.services || []).filter((sv) => sv.name);
-        document.getElementById("servicesPanel").hidden = services.length === 0;
+        const swapBanner = document.getElementById("skillSwapBanner");
+        document.getElementById("servicesPanel").hidden = services.length === 0 && !card.skillSwap;
         document.getElementById("servicesList").innerHTML = services
-            .map((sv) => {
-                const msg = encodeURIComponent(`Hi ${card.name}, I'm interested in: ${sv.name} (${sv.price})`);
-                return `<a class="service-item" href="https://wa.me/${S.formatWaDigits(card.phone)}?text=${msg}" target="_blank" rel="noopener noreferrer">
-                    <span>${S.escapeHtml(sv.name)}</span>
+            .map((sv, idx) => {
+                const numeric = Number(String(sv.price || "0").replace(/[^\d]/g, "")) || 0;
+                return `<label class="service-item" style="cursor:pointer;">
+                    <span style="display:flex; align-items:center; gap:8px;">
+                        <input type="checkbox" class="est-check" data-name="${S.escapeHtml(sv.name)}" data-price="${numeric}" style="width:auto;">
+                        <span>${S.escapeHtml(sv.name)}</span>
+                    </span>
                     <span class="service-price">${S.escapeHtml(sv.price || "Ask")}</span>
+                </label>`;
+            })
+            .join("");
+
+        const estBar = document.getElementById("estimatorBar");
+        estBar.hidden = services.length === 0;
+        const updateEstimator = () => {
+            let sum = 0;
+            document.querySelectorAll(".est-check:checked").forEach((ch) => { sum += Number(ch.dataset.price || 0); });
+            document.getElementById("estimatorTotal").textContent = `Total: KES ${sum.toLocaleString()} (50% Dep: KES ${Math.round(sum / 2).toLocaleString()})`;
+        };
+        document.querySelectorAll(".est-check").forEach((ch) => ch.addEventListener("change", updateEstimator));
+        updateEstimator();
+
+        const stamps = Number(card.loyaltyStamps || 0) % 6;
+        document.getElementById("loyaltyText").textContent = stamps >= 5 ? "🎉 5/5 Stamps — Free Reward Unlocked!" : `Loyalty Stamps: ${stamps} / 5`;
+        if (card.skillSwap && card.swapOffer) {
+            swapBanner.hidden = false;
+            swapBanner.textContent = `🤝 Open to Skill Swap: ${card.swapOffer}`;
+        } else {
+            swapBanner.hidden = true;
+        }
+
+        const orderEl = document.getElementById("orderStatusLine");
+        if (card.orderStatus) {
+            orderEl.hidden = false;
+            orderEl.textContent = `📦 Live Order Status: ${card.orderStatus}`;
+        } else {
+            orderEl.hidden = true;
+        }
+
+        // Campus Marketplace
+        const market = (card.marketplace || []).filter((m) => m.item);
+        document.getElementById("marketPanel").hidden = market.length === 0;
+        document.getElementById("marketList").innerHTML = market
+            .map((m) => {
+                const msg = encodeURIComponent(`Hi ${card.name}, is "${m.item}" (${m.price}) still available?`);
+                return `<a class="service-item" href="https://wa.me/${S.formatWaDigits(card.phone)}?text=${msg}" target="_blank" rel="noopener noreferrer">
+                    <span>🛍️ ${S.escapeHtml(m.item)}</span>
+                    <span class="service-price">${S.escapeHtml(m.price)}</span>
                 </a>`;
             })
+            .join("");
+
+        // Multi-Link Social Grid
+        const socials = card.socialLinks || {};
+        const socialEntries = [
+            { label: "GitHub", url: socials.github },
+            { label: "LinkedIn", url: socials.linkedin },
+            { label: "Instagram", url: socials.instagram },
+            { label: "YouTube", url: socials.youtube }
+        ].filter((x) => x.url);
+        document.getElementById("socialGrid").innerHTML = socialEntries
+            .map((s) => `<a class="social-tile" href="${S.escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${s.label}</a>`)
             .join("");
 
         // Slots
@@ -322,6 +504,13 @@
             const card = S.getActiveCard();
             const followupDraft = `Hi ${name}! Great connecting with you${note ? ` (${note})` : ""}. Here is my SmartCard if you need anything — ${card.name}.`;
             const lead = { name, phone, note, followupDraft, time: new Date().toISOString() };
+            if (note.toLowerCase().includes("checked in:")) {
+                const badgeTitle = `Attended: ${card.eventTitle || "SmartCard Event"}`;
+                if (!card.credentials.includes(badgeTitle)) {
+                    card.credentials.push(badgeTitle);
+                }
+                S.logAudit(`Auto-issued attendance badge: ${badgeTitle}`);
+            }
             state.leads.unshift(lead);
             sessionStorage.setItem("sc_last_lead", String(Date.now()));
             S.saveState();
@@ -445,10 +634,11 @@
             document.getElementById("vaultModal").hidden = false;
         });
 
-        document.getElementById("vaultForm").addEventListener("submit", (e) => {
+        document.getElementById("vaultForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const entered = document.getElementById("vaultPinInput").value.trim();
-            if (entered === (state.vault?.pin || "2580")) {
+            const ok = await S.verifyPin(entered, state.vault?.pinHash, state.vault?.pin || "2580");
+            if (ok) {
                 const box = document.getElementById("vaultRevealBox");
                 box.classList.add("visible");
                 box.innerHTML = `<div class="mode-panel-title">${S.escapeHtml(state.vault.title)}</div><p style="font-size:13px;">${S.escapeHtml(state.vault.secret)}</p>`;
@@ -482,6 +672,89 @@
             }
             e.target.reset();
             document.getElementById("payModal").hidden = true;
+        });
+
+        // Anonymous Q&A, Trust Fingerprint, Quote Generator, Tip Jar
+        document.getElementById("openAmaBtn").addEventListener("click", () => {
+            document.getElementById("amaModal").hidden = false;
+        });
+        document.getElementById("amaForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const q = document.getElementById("amaQuestion").value.trim();
+            if (!q) return;
+            state.amaQuestions.unshift({ question: q, time: new Date().toISOString() });
+            S.saveState();
+            e.target.reset();
+            document.getElementById("amaModal").hidden = true;
+            S.showToast("Anonymous question sent!");
+        });
+
+        document.getElementById("verifiedBadge").addEventListener("click", async () => {
+            const hash = await S.computeCardHash(S.getActiveCard());
+            document.getElementById("trustHashText").textContent = `SC-${hash.toUpperCase()}`;
+            document.getElementById("trustModal").hidden = false;
+        });
+
+        document.getElementById("reportCardBtn").addEventListener("click", () => {
+            S.logAudit(`Visitor flagged/reported card ${S.getActiveCard().handle}`);
+            document.getElementById("trustModal").hidden = true;
+            S.showToast("Report logged for review. Thank you for keeping SmartCard safe.");
+        });
+
+        document.getElementById("openTipBtn").addEventListener("click", () => {
+            const card = S.getActiveCard();
+            document.getElementById("payTargetInfo").textContent = card.tipJar || card.mpesa;
+            document.getElementById("payModal").hidden = false;
+        });
+
+        document.getElementById("orderEstimateBtn").addEventListener("click", () => {
+            const card = S.getActiveCard();
+            const picked = [];
+            let sum = 0;
+            document.querySelectorAll(".est-check:checked").forEach((ch) => {
+                picked.push(ch.dataset.name);
+                sum += Number(ch.dataset.price || 0);
+            });
+            if (!picked.length) {
+                S.showToast("Tick at least one service first.", true);
+                return;
+            }
+            const msg = encodeURIComponent(`Hi ${card.name}, I'd like to order: ${picked.join(", ")}. Total: KES ${sum.toLocaleString()} (50% Deposit: KES ${Math.round(sum / 2).toLocaleString()}).`);
+            window.open(`https://wa.me/${S.formatWaDigits(card.phone)}?text=${msg}`, "_blank", "noopener,noreferrer");
+        });
+
+        document.getElementById("addStampBtn").addEventListener("click", () => {
+            const card = S.getActiveCard();
+            card.loyaltyStamps = ((Number(card.loyaltyStamps || 0) + 1) % 6);
+            S.saveState();
+            renderCard();
+            S.showToast("Loyalty stamp collected!");
+        });
+
+        document.getElementById("downloadQuoteBtn").addEventListener("click", () => {
+            const card = S.getActiveCard();
+            state.invoiceSeq = (state.invoiceSeq || 42) + 1;
+            const invNo = `INV-${String(state.invoiceSeq).padStart(4, "0")}`;
+            S.saveState();
+            const canvas = document.createElement("canvas");
+            canvas.width = 600; canvas.height = 440;
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, 600, 440);
+            ctx.fillStyle = "#0b5d2a"; ctx.fillRect(0, 0, 600, 84);
+            ctx.fillStyle = "#ffffff"; ctx.font = "bold 22px system-ui"; ctx.fillText(`DIGITAL RECEIPT / QUOTE • #${invNo}`, 24, 50);
+            ctx.fillStyle = "#111827"; ctx.font = "15px system-ui";
+            ctx.fillText(`From: ${card.name}  |  Date: ${new Date().toLocaleDateString()}`, 24, 118);
+            ctx.fillText(`Payment: ${card.mpesa}`, 24, 142);
+            (card.services || []).slice(0, 5).forEach((sv, i) => {
+                ctx.fillText(`${i + 1}. ${sv.name} — ${sv.price}`, 24, 185 + i * 34);
+            });
+            ctx.fillStyle = "#0b5d2a"; ctx.font = "bold 13px system-ui";
+            ctx.fillText(`${card.depositNote || ""} • Warranty: ${card.warrantyBadge || "Standard"}`, 24, 405);
+            const a = document.createElement("a");
+            a.href = canvas.toDataURL("image/png");
+            a.download = `${invNo}-${card.handle.replace(/[^a-z0-9]/gi, "")}.png`;
+            a.click();
+            S.showToast(`Receipt #${invNo} downloaded!`);
         });
 
         document.querySelectorAll("[data-close]").forEach((b) => {
@@ -526,10 +799,55 @@
         }
     }
 
+    // Self-Destructing One-Time Link (?once=token)
+    const onceToken = params.get("once");
+    if (onceToken) {
+        const idx = (state.tempLinks || []).findIndex((t) => t.token === onceToken);
+        const errBanner = document.getElementById("cardErrorBanner");
+        if (idx === -1 || state.tempLinks[idx].used || Date.now() > state.tempLinks[idx].expiresAt) {
+            errBanner.hidden = false;
+            errBanner.textContent = "This one-time SmartCard link has expired or already been viewed.";
+            document.querySelector(".buttons").hidden = true;
+        } else {
+            state.tempLinks[idx].used = true;
+            S.logAudit(`One-time link ${onceToken} consumed`);
+        }
+    }
+
+    // Geo-Fenced Visibility Check (if enabled)
+    if (state.geoFence?.enabled && navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((pos) => {
+            const dLat = pos.coords.latitude - state.geoFence.lat;
+            const dLng = pos.coords.longitude - state.geoFence.lng;
+            const approxKm = Math.sqrt(dLat * dLat + dLng * dLng) * 111;
+            if (approxKm > (state.geoFence.radiusKm || 2)) {
+                const errBanner = document.getElementById("cardErrorBanner");
+                errBanner.hidden = false;
+                errBanner.textContent = "Venue-only features hidden (outside event geo-fence).";
+            }
+        }, () => {});
+    }
+
     if (window.innerWidth < 640) state.stats.devices.mobile += 1;
     else if (window.innerWidth < 1024) state.stats.devices.tablet += 1;
     else state.stats.devices.desktop += 1;
     S.saveState(false);
+
+    // Cloud Card Fetch fallback if ?card=@handle is not in local cache
+    if (targetHandle) {
+        const localMatch = state.cards.find((c) => c.handle.toLowerCase() === targetHandle.toLowerCase());
+        if (!localMatch) {
+            S.fetchCardByHandle(targetHandle).then((cloudCard) => {
+                if (cloudCard) {
+                    state.cards.unshift(cloudCard);
+                    state.activeCardId = cloudCard.id;
+                    document.getElementById("cardErrorBanner").hidden = true;
+                    S.saveState(false);
+                    renderCard();
+                }
+            });
+        }
+    }
 
     S.applyTheme();
     renderCard();

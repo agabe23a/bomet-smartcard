@@ -19,6 +19,37 @@ body.light-theme{
     --shadow:0 14px 34px rgba(11,93,42,0.12);
 }
 
+body[data-preset="ocean"]{ --bg-gradient:linear-gradient(135deg,#082032 0%,#0c4a6e 55%,#0284c7 100%); }
+body[data-preset="sunset"]{ --bg-gradient:linear-gradient(135deg,#431407 0%,#9a3412 55%,#ea580c 100%); }
+body[data-preset="midnight"]{ --bg-gradient:linear-gradient(135deg,#020617 0%,#0f172a 55%,#1e293b 100%); }
+body[data-preset="gold"]{ --bg-gradient:linear-gradient(135deg,#1c1917 0%,#44403c 55%,#b45309 100%); }
+body[data-preset="purple"]{ --bg-gradient:linear-gradient(135deg,#2e1065 0%,#581c87 55%,#9333ea 100%); }
+body[data-preset="rose"]{ --bg-gradient:linear-gradient(135deg,#4c0519 0%,#9f1239 55%,#e11d48 100%); }
+body[data-preset="slate"]{ --bg-gradient:linear-gradient(135deg,#18181b 0%,#27272a 55%,#52525b 100%); }
+
+.flash-banner{
+    display:flex; justify-content:space-between; align-items:center; gap:8px;
+    padding:9px 12px; border-radius:12px; margin-bottom:12px; font-size:12.5px; font-weight:700;
+    background:linear-gradient(135deg,rgba(245,158,11,0.28),rgba(239,68,68,0.28));
+    border:1px solid rgba(245,158,11,0.6);
+}
+.flash-banner[hidden]{ display:none; }
+
+.social-grid{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px; }
+.social-tile{
+    display:flex; align-items:center; justify-content:center; gap:6px; padding:9px;
+    border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,0.09);
+    color:var(--text); font-size:12.5px; font-weight:700; text-decoration:none;
+}
+.social-tile:hover{ border-color:#25D366; background:rgba(37,211,102,0.18); }
+
+.swatch-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:6px; }
+.swatch{
+    width:28px; height:28px; border-radius:50%; border:2px solid rgba(255,255,255,0.5);
+    cursor:pointer;
+}
+.swatch.active{ border-color:#ffffff; transform:scale(1.14); box-shadow:0 0 10px rgba(255,255,255,0.6); }
+
 *{ margin:0; padding:0; box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
 
 body{

@@ -18,6 +18,7 @@
     </a>
 
     <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="landing.html" class="nav-link">Home</a>
         <a href="index.html" class="nav-link">Card</a>
         <a href="circles.html" class="nav-link">Circles &amp; Team</a>
         <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
@@ -51,6 +52,12 @@
                     <button type="button" class="mode-option" data-mode="business"><strong>Business</strong><span>M-Pesa</span></button>
                     <button type="button" class="mode-option" data-mode="event"><strong>Event</strong><span>Check-In</span></button>
                     <button type="button" class="mode-option" data-mode="queue"><strong>Queue</strong><span>Tickets</span></button>
+                    <button type="button" class="mode-option" data-mode="changa"><strong>Changa</strong><span>Split-Pay</span></button>
+                    <button type="button" class="mode-option" data-mode="internship"><strong>Intern</strong><span>Job-Ready</span></button>
+                    <button type="button" class="mode-option" data-mode="ice"><strong>ICE</strong><span>Emergency</span></button>
+                    <button type="button" class="mode-option" data-mode="driver"><strong>Driver</strong><span>Parking</span></button>
+                    <button type="button" class="mode-option" data-mode="host"><strong>Host</strong><span>Airbnb</span></button>
+                    <button type="button" class="mode-option" data-mode="club"><strong>Club</strong><span>Signup</span></button>
                 </div>
                 <div class="form-grid">
                     <label>Availability
@@ -67,6 +74,14 @@
                     </label>
                     <label>M-Pesa / Pay Info <input type="text" id="inputMpesa"></label>
                     <label>Event Title <input type="text" id="inputEventTitle"></label>
+                    <label>Changa Fund Title <input type="text" id="inputChangaTitle" placeholder="Campus Trip Fund"></label>
+                    <label>Changa Goal (KES) <input type="number" id="inputChangaGoal" min="100"></label>
+                    <label>Auto-Schedule (9–5 Biz)
+                        <button type="button" id="toggleAutoSchedBtn" class="mini-btn toggle-btn">Auto-Schedule: OFF</button>
+                    </label>
+                    <label>Lost &amp; Found Mode
+                        <button type="button" id="toggleLostBtn" class="mini-btn toggle-btn">Lost Mode: OFF</button>
+                    </label>
                 </div>
             </div>
 
@@ -78,8 +93,9 @@
                 </div>
                 <div class="kpi-row">
                     <div class="kpi"><span class="kpi-val" id="statViews">0</span><span class="kpi-lbl">Views</span></div>
-                    <div class="kpi"><span class="kpi-val" id="statClicks">0</span><span class="kpi-lbl">Action Taps</span></div>
-                    <div class="kpi"><span class="kpi-val" id="statReferrals">0</span><span class="kpi-lbl">Referred Taps</span></div>
+                    <div class="kpi"><span class="kpi-val" id="statClicks">0</span><span class="kpi-lbl">Taps</span></div>
+                    <div class="kpi"><span class="kpi-val" id="statLeads">0</span><span class="kpi-lbl">Leads</span></div>
+                    <div class="kpi"><span class="kpi-val" id="statPaid">0</span><span class="kpi-lbl">Paid</span></div>
                 </div>
                 <div class="bars" id="analyticsBars"></div>
                 <p class="muted" id="deviceBreakdown" style="margin-top:10px; margin-bottom:0;"></p>
@@ -114,6 +130,10 @@
                     <label class="full">Hustle Menu (one per line: Service | Price)
                         <textarea id="inputServices" rows="2" placeholder="Logo Design | KES 1,500"></textarea>
                     </label>
+                    <label>Open to Skill Swap
+                        <button type="button" id="toggleSwapBtn" class="mini-btn toggle-btn">Skill Swap: OFF</button>
+                    </label>
+                    <label>Skill Swap Offer <input type="text" id="inputSwapOffer" placeholder="Web Dev ↔ Photography"></label>
                     <label class="full">Booking Slots (comma separated)
                         <input type="text" id="inputSlots">
                     </label>
@@ -128,8 +148,10 @@
             <div class="studio-card">
                 <div class="studio-header">
                     <h2>5. Personas &amp; Team Cards</h2>
-                    <div style="display:flex; gap:6px;">
-                        <button type="button" id="copyVisitorUrlBtn" class="mini-btn">Copy Visitor Link</button>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button type="button" id="syncCardBtn" class="mini-btn">Sync Cloud</button>
+                        <button type="button" id="copyEmailSigBtn" class="mini-btn">Email Sig</button>
+                        <button type="button" id="copyVisitorUrlBtn" class="mini-btn">Visitor Link</button>
                         <button type="button" id="newCardBtn" class="mini-btn">+ New Card</button>
                     </div>
                 </div>
@@ -149,7 +171,13 @@
                     <label class="full">Upload Profile Photo
                         <input type="file" id="editAvatarFile" accept="image/*">
                     </label>
-                    <label class="full">Bio <textarea id="editBio" rows="2"></textarea></label>
+                    <label class="full">
+                        <span style="display:flex; justify-content:space-between; align-items:center;">
+                            <span>Bio</span>
+                            <button type="button" id="polishBioBtn" class="text-btn">✨ Polish My Pitch</button>
+                        </span>
+                        <textarea id="editBio" rows="2"></textarea>
+                    </label>
                     <button type="submit" class="btn save full">Save Card Changes</button>
                 </form>
             </div>
@@ -164,14 +192,21 @@
                 <ul class="leads-list" id="leadsList"></ul>
             </div>
 
-            <!-- 7. Printable Physical Card Exporter -->
+            <!-- 7. Printable Physical Card & Story Exporter -->
             <div class="studio-card">
                 <div class="studio-header">
-                    <h2>7. Printable Card &amp; Sticker</h2>
-                    <button type="button" id="downloadPrintCardBtn" class="mini-btn">Download PNG</button>
+                    <h2>7. Printable Card &amp; Story Export</h2>
+                    <div style="display:flex; gap:6px;">
+                        <button type="button" id="downloadStoryBtn" class="mini-btn">IG / WA Story</button>
+                        <button type="button" id="downloadPrintCardBtn" class="mini-btn">Card PNG</button>
+                    </div>
                 </div>
                 <div class="print-preview-wrap">
                     <canvas id="printCardCanvas" width="700" height="400"></canvas>
+                </div>
+                <div style="margin-top:12px;">
+                    <strong style="font-size:12px; color:var(--text-muted);">Theme Color Studio</strong>
+                    <div class="swatch-row" id="themeSwatches"></div>
                 </div>
             </div>
 
@@ -261,6 +296,79 @@
                 </div>
                 <p class="muted">Tracks Studio unlocks, tag revocations, vault unlocks, and card edits.</p>
                 <ul class="leads-list" id="auditLogList"></ul>
+            </div>
+
+            <!-- 11. Campus, Hustle & One-Time Links -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>11. Hustle, Timetable &amp; Self-Destruct Links</h2>
+                    <span class="tag">Pro</span>
+                </div>
+                <div class="form-grid" style="margin-bottom:12px;">
+                    <label class="full">Study / Free Timetable <input type="text" id="inputTimetable"></label>
+                    <label>Service Warranty <input type="text" id="inputWarranty"></label>
+                    <label>Live Order Status
+                        <select id="selectOrderStatus">
+                            <option value="">Hidden</option>
+                            <option value="Preparing">Preparing</option>
+                            <option value="Out for Delivery">Out for Delivery</option>
+                            <option value="Ready for Pickup">Ready for Pickup</option>
+                        </select>
+                    </label>
+                    <label>Flash Deal Title <input type="text" id="inputFlashTitle"></label>
+                    <label>Tip Jar / Chai <input type="text" id="inputTipJar"></label>
+                    <label class="full">Marketplace (Item | Price, one per line)
+                        <textarea id="inputMarketplace" rows="2"></textarea>
+                    </label>
+                </div>
+                <div class="utility-row">
+                    <button type="button" id="createOnceLinkBtn" class="mini-btn">Copy 1-Time Link</button>
+                    <button type="button" id="toggleGeoBtn" class="mini-btn toggle-btn">Geo-Fence: OFF</button>
+                </div>
+            </div>
+
+            <!-- 12. Anonymous Q&A Inbox -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>12. Anonymous Q&amp;A Inbox</h2>
+                    <span class="tag">Inbox</span>
+                </div>
+                <ul class="leads-list" id="amaInboxList"></ul>
+            </div>
+
+            <!-- 13. Lent Item Tracker & Mode Details -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>13. Lent Items &amp; Special Modes</h2>
+                    <span class="tag">Everyday</span>
+                </div>
+                <form id="lentForm" class="form-grid" style="margin-bottom:10px;">
+                    <label>Item <input type="text" id="lentItemName" placeholder="Laptop Charger" required></label>
+                    <label>Borrower &amp; Due <input type="text" id="lentBorrower" placeholder="Brian • Fri" required></label>
+                    <button type="submit" class="mini-btn full">Log Lent Item</button>
+                </form>
+                <ul class="leads-list" id="lentItemsList" style="margin-bottom:12px;"></ul>
+                <div class="form-grid">
+                    <label class="full">ICE Emergency Info <input type="text" id="inputIceInfo"></label>
+                    <label>Driver Plate <input type="text" id="inputDriverPlate"></label>
+                    <label>Map Pin URL <input type="url" id="inputMapUrl"></label>
+                </div>
+            </div>
+
+            <!-- 14. Backup & Restore (Never Lose Data) -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>14. Backup &amp; Restore (JSON)</h2>
+                    <span class="tag">Safety</span>
+                </div>
+                <p class="muted">Export your entire SmartCard workspace or restore on a new phone/laptop.</p>
+                <div class="utility-row">
+                    <button type="button" id="exportBackupBtn" class="btn save">Download Backup</button>
+                    <label class="btn utility" style="margin:0;">
+                        Restore JSON
+                        <input type="file" id="importBackupFile" accept=".json" hidden>
+                    </label>
+                </div>
             </div>
 
         </div>

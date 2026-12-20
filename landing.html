@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="SmartCard — One NFC & QR Digital Identity for Youths, Students, Hustlers, and Teams.">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="manifest" href="manifest.webmanifest">
+    <title>SmartCard — One Tap. Every Opportunity.</title>
+    <link rel="stylesheet" href="css/app.css">
+    <style>
+        .hero{
+            text-align:center;
+            max-width:780px;
+            margin:20px auto 34px;
+            padding:20px 10px;
+        }
+        .hero h1{
+            font-size:clamp(30px, 5vw, 48px);
+            line-height:1.12;
+            margin:14px 0;
+        }
+        .hero p{
+            font-size:16px;
+            color:var(--text-muted);
+            max-width:600px;
+            margin:0 auto 22px;
+            line-height:1.6;
+        }
+        .hero-cta{
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:12px;
+        }
+        .feature-grid{
+            display:grid;
+            grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+            gap:16px;
+            margin-bottom:28px;
+        }
+        .landing-section{
+            margin-bottom:30px;
+        }
+        .landing-section h2{
+            font-size:22px;
+            margin-bottom:14px;
+            text-align:center;
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <a href="landing.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SmartCard</span>
+        <span class="brand-badge">V2</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="landing.html" class="nav-link active">Home</a>
+        <a href="index.html" class="nav-link">Live Demo Card</a>
+        <a href="circles.html" class="nav-link">Circles &amp; Team</a>
+        <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
+        <a href="studio.html" class="nav-link">Studio</a>
+    </nav>
+
+    <div class="topbar-actions">
+        <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+    </div>
+</header>
+
+<main class="workspace">
+    <div class="page-shell">
+
+        <section class="hero">
+            <span class="live-pill"><span class="pulse"></span> Built for Students, Creators &amp; Hustlers</span>
+            <h1>One Smart Tap.<br>Your Identity, Hustle &amp; Network.</h1>
+            <p>Replace paper cards and scattered links with a fast, offline-ready NFC &amp; QR SmartCard. Showcase your hustle rates, share Wi-Fi, run queues, collect leads, and lock private info behind a Vault PIN.</p>
+            <div class="hero-cta">
+                <a href="index.html" class="btn whatsapp">Open Live SmartCard</a>
+                <a href="studio.html" class="btn save">Open Owner Studio</a>
+                <a href="circles.html" class="btn exchange">Explore Circles</a>
+            </div>
+        </section>
+
+        <section class="landing-section">
+            <h2>Everything You Need in One Place</h2>
+            <div class="feature-grid">
+                <div class="studio-card">
+                    <div class="studio-header"><h3>Hustle Menu &amp; Skill Swap</h3><span class="tag">Youth 18–30</span></div>
+                    <p class="muted">List your services with KES prices and open Skill Swaps. Visitors tap any service to order on WhatsApp in 1 click.</p>
+                </div>
+                <div class="studio-card">
+                    <div class="studio-header"><h3>5 Dynamic NFC Modes</h3><span class="tag">Live Sync</span></div>
+                    <p class="muted">Switch between Networking, Business &amp; M-Pesa, Event Check-In, Digital Queue Tickets, and Group Changa without reprinting.</p>
+                </div>
+                <div class="studio-card">
+                    <div class="studio-header"><h3>Zero-Trust Security</h3><span class="tag">Protected</span></div>
+                    <p class="muted">Kill lost or cloned NFC tags remotely, lock sensitive info in a PIN Vault, and unlock Studio with Biometric Passkeys.</p>
+                </div>
+                <div class="studio-card">
+                    <div class="studio-header"><h3>Wi-Fi Pass &amp; Circles</h3><span class="tag">Multi-User</span></div>
+                    <p class="muted">Share your Phone Hotspot or Office Wi-Fi via high-res QR, and join live event networking rooms with classmates or teams.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="landing-section">
+            <h2>Simple, Transparent Plans</h2>
+            <div class="tier-grid">
+                <div class="tier-box">
+                    <strong>Free Starter</strong>
+                    <span class="tier-price">KES 0</span>
+                    <small>1 SmartCard • Hustle Menu • Offline vCard QR • EN/SW/FR</small>
+                </div>
+                <div class="tier-box active">
+                    <strong>Pro Hustler</strong>
+                    <span class="tier-price">KES 250 / mo</span>
+                    <small>Multi-Persona • White-Label • Pro Analytics • Verified Badge ✓ • Private Vault</small>
+                </div>
+                <div class="tier-box">
+                    <strong>Campus &amp; Teams</strong>
+                    <span class="tier-price">KES 1,200 / mo</span>
+                    <small>10+ Member Cards • Tag Kill-Switch • CRM Webhook Sync • Audit Logs</small>
+                </div>
+            </div>
+        </section>
+
+    </div>
+</main>
+
+<script src="js/store.js"></script>
+<script>
+    window.SmartCardStore.applyTheme();
+    document.getElementById("themeToggleBtn").addEventListener("click", window.SmartCardStore.toggleTheme);
+</script>
+</body>
+</html>
