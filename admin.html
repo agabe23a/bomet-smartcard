@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>SmartCard — Super Admin Control Panel</title>
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<header class="topbar">
+    <a href="landing.html" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>SmartCard</span>
+        <span class="brand-badge">Super Admin</span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="landing.html" class="nav-link">Overview</a>
+        <a href="index.html" class="nav-link">Live Card</a>
+        <a href="studio.html" class="nav-link">Studio</a>
+        <a href="admin.html" class="nav-link active">Admin</a>
+    </nav>
+
+    <div class="topbar-actions">
+        <button type="button" id="lockAdminBtn" class="mini-btn">Lock</button>
+        <button type="button" id="themeToggleBtn" class="icon-pill" title="Toggle Theme" aria-label="Toggle Theme">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+    </div>
+</header>
+
+<main class="workspace">
+    <div class="page-shell">
+        <div class="page-hero">
+            <h1>Super Admin Control Panel</h1>
+            <p class="muted">System-wide monitoring, card governance, security controls, and platform configuration.</p>
+        </div>
+
+        <div class="studio-grid">
+
+            <!-- 1. System-Wide Telemetry -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>System Telemetry</h2>
+                    <span class="tag">Live</span>
+                </div>
+                <div class="kpi-row">
+                    <div class="kpi"><span class="kpi-val" id="admTotalCards">0</span><span class="kpi-lbl">Total Cards</span></div>
+                    <div class="kpi"><span class="kpi-val" id="admActiveCards">0</span><span class="kpi-lbl">Active</span></div>
+                    <div class="kpi"><span class="kpi-val" id="admViews">0</span><span class="kpi-lbl">Total Views</span></div>
+                    <div class="kpi"><span class="kpi-val" id="admLeads">0</span><span class="kpi-lbl">Leads</span></div>
+                </div>
+                <p class="muted" id="admExtraTelemetry" style="margin-bottom:0;"></p>
+            </div>
+
+            <!-- 2. Global Platform Controls -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>Global Platform Controls</h2>
+                    <span class="tag pro">Master</span>
+                </div>
+                <div class="form-grid" style="margin-bottom:12px;">
+                    <label>Maintenance Mode
+                        <button type="button" id="toggleMaintBtn" class="mini-btn toggle-btn">Maintenance: OFF</button>
+                    </label>
+                    <label>Public Signups (+ Create)
+                        <button type="button" id="toggleSignupsBtn" class="mini-btn toggle-btn">Signups: ON</button>
+                    </label>
+                    <label class="full">Global Announcement Banner
+                        <input type="text" id="inputGlobalBanner" placeholder="e.g. Scheduled upgrade tonight at 11 PM EAT">
+                    </label>
+                    <label>Update Master Passcode
+                        <input type="password" id="inputNewAdminPin" placeholder="New passcode">
+                    </label>
+                    <label>Platform Backup
+                        <button type="button" id="admBackupBtn" class="mini-btn">Export System JSON</button>
+                    </label>
+                </div>
+            </div>
+
+            <!-- 3. Manage All SmartCards -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>Manage All SmartCards</h2>
+                    <span class="tag">Governance</span>
+                </div>
+                <input type="search" id="admCardSearch" placeholder="Search handle, name, or org..." style="margin-bottom:12px;">
+                <ul class="leads-list" id="admCardsList"></ul>
+            </div>
+
+            <!-- 4. Global Security Audit & Abuse Reports -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <h2>Security Audit &amp; Reports</h2>
+                    <button type="button" id="clearAuditBtn" class="text-btn">Clear</button>
+                </div>
+                <ul class="leads-list" id="admAuditList"></ul>
+            </div>
+
+        </div>
+
+        <footer class="landing-footer" style="margin-top:30px;">
+            <p><strong>Powered by Agabe's Tech</strong></p>
+        </footer>
+    </div>
+</main>
+
+<!-- SUPER ADMIN PASSCODE MODAL -->
+<div id="adminPinModal" class="modal" hidden aria-modal="true" role="dialog">
+    <div class="modal-card center">
+        <div class="modal-head">
+            <h3>Super Admin Authentication</h3>
+        </div>
+        <p class="muted">Enter the Super Admin Master Passcode. (Default: <code>9900</code>)</p>
+        <form id="adminPinForm" class="form-grid">
+            <label class="full">Master Passcode
+                <input type="password" id="adminPinInput" inputmode="numeric" placeholder="9900" required>
+            </label>
+            <button type="submit" class="btn whatsapp full">Access Control Panel</button>
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>

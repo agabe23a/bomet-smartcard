@@ -7,6 +7,13 @@
         onboarded: false,
         studioPinHash: "",
         studioPin: "1234",
+        superAdminPinHash: "",
+        superAdminPin: "9900",
+        platformConfig: {
+            maintenanceMode: false,
+            allowSignups: true,
+            globalBanner: ""
+        },
         passkeyId: "",
         stkEndpoint: "",
         vault: {
@@ -223,6 +230,7 @@
                 geoFence: { ...DEFAULT_STATE.geoFence, ...(parsed.geoFence || {}) },
                 amaQuestions: Array.isArray(parsed.amaQuestions) ? parsed.amaQuestions : [],
                 tempLinks: Array.isArray(parsed.tempLinks) ? parsed.tempLinks : [],
+                platformConfig: { ...DEFAULT_STATE.platformConfig, ...(parsed.platformConfig || {}) },
                 lentItems: Array.isArray(parsed.lentItems) ? parsed.lentItems : clone(DEFAULT_STATE.lentItems),
                 campusDirectory: Array.isArray(parsed.campusDirectory) ? parsed.campusDirectory : clone(DEFAULT_STATE.campusDirectory),
                 nfcTags: Array.isArray(parsed.nfcTags) ? parsed.nfcTags : clone(DEFAULT_STATE.nfcTags),

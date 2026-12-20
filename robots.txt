@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Allow: /landing.html
+Allow: /index.html
+Disallow: /admin.html
+Disallow: /studio.html

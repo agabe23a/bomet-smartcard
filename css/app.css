@@ -377,5 +377,11 @@ body.light-theme select, body.light-theme input, body.light-theme textarea{ back
 .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
 .toast.error{ background:#dc2626; color:#ffffff; }
 
+.landing-footer{ text-align:center; padding:24px 16px 8px; border-top:1px solid var(--border); color:var(--text-muted); font-size:13px; }
+
 @keyframes fadeIn{ from{ opacity:0; transform:translateY(12px); } to{ opacity:1; transform:translateY(0); } }
 @media (prefers-reduced-motion: reduce){ .card, .btn, .toast, .bar-fill{ animation:none; transition:none; } }
+@media print{
+    .topbar, .topbar-actions, .nav-links, .toast, .modal{ display:none !important; }
+    body{ background:#ffffff !important; color:#000000 !important; }
+}

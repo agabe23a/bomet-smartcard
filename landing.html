@@ -3,49 +3,122 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SmartCard — One NFC & QR Digital Identity for Youths, Students, Hustlers, and Teams.">
+    <meta name="description" content="SmartCard — One tap. Every opportunity. Powered by Agabe's Tech.">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="manifest" href="manifest.webmanifest">
-    <title>SmartCard — One Tap. Every Opportunity.</title>
+    <title>SmartCard — Powered by Agabe's Tech</title>
     <link rel="stylesheet" href="css/app.css">
     <style>
-        .hero{
+        .apple-hero{
             text-align:center;
-            max-width:780px;
-            margin:20px auto 34px;
-            padding:20px 10px;
+            max-width:860px;
+            margin:42px auto 56px;
+            padding:0 16px;
         }
-        .hero h1{
-            font-size:clamp(30px, 5vw, 48px);
-            line-height:1.12;
-            margin:14px 0;
+        .apple-eyebrow{
+            font-size:13px;
+            font-weight:700;
+            letter-spacing:1.4px;
+            text-transform:uppercase;
+            color:#25D366;
+            margin-bottom:14px;
         }
-        .hero p{
-            font-size:16px;
+        .apple-title{
+            font-size:clamp(36px, 6.5vw, 68px);
+            font-weight:800;
+            letter-spacing:-1.5px;
+            line-height:1.05;
+            margin-bottom:20px;
+        }
+        .apple-sub{
+            font-size:clamp(16px, 2.2vw, 21px);
             color:var(--text-muted);
-            max-width:600px;
-            margin:0 auto 22px;
-            line-height:1.6;
+            max-width:620px;
+            margin:0 auto 30px;
+            line-height:1.5;
+            font-weight:400;
         }
-        .hero-cta{
+        .apple-cta{
             display:flex;
             flex-wrap:wrap;
             justify-content:center;
-            gap:12px;
+            gap:14px;
         }
-        .feature-grid{
+        .apple-btn-primary{
+            background:#ffffff;
+            color:#062312;
+            padding:14px 28px;
+            border-radius:999px;
+            font-weight:700;
+            font-size:15px;
+            text-decoration:none;
+            transition:transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow:0 8px 24px rgba(0,0,0,0.22);
+        }
+        .apple-btn-primary:hover{ transform:translateY(-2px); }
+        .apple-btn-ghost{
+            background:rgba(255,255,255,0.12);
+            color:var(--text);
+            border:1px solid var(--border);
+            padding:14px 26px;
+            border-radius:999px;
+            font-weight:600;
+            font-size:15px;
+            text-decoration:none;
+        }
+        .bento-grid{
             display:grid;
-            grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
-            gap:16px;
-            margin-bottom:28px;
+            grid-template-columns:1fr;
+            gap:18px;
+            margin:0 auto 56px;
+            max-width:1080px;
         }
-        .landing-section{
-            margin-bottom:30px;
+        @media (min-width:768px){
+            .bento-grid{ grid-template-columns:repeat(12, 1fr); }
+            .bento-7{ grid-column:span 7; }
+            .bento-5{ grid-column:span 5; }
+            .bento-4{ grid-column:span 4; }
+            .bento-6{ grid-column:span 6; }
         }
-        .landing-section h2{
-            font-size:22px;
-            margin-bottom:14px;
+        .bento-card{
+            background:var(--surface);
+            backdrop-filter:blur(18px);
+            -webkit-backdrop-filter:blur(18px);
+            border:1px solid var(--border);
+            border-radius:28px;
+            padding:30px;
+            box-shadow:var(--shadow);
+            display:flex;
+            flex-direction:column;
+            justify-content:space-between;
+            min-height:200px;
+        }
+        .bento-kicker{
+            font-size:12px;
+            font-weight:700;
+            text-transform:uppercase;
+            letter-spacing:1px;
+            color:#25D366;
+            margin-bottom:10px;
+        }
+        .bento-card h2{
+            font-size:24px;
+            letter-spacing:-0.4px;
+            margin-bottom:10px;
+        }
+        .bento-card p{
+            font-size:14.5px;
+            color:var(--text-muted);
+            line-height:1.55;
+        }
+        .landing-footer{
             text-align:center;
+            padding:30px 16px 10px;
+            border-top:1px solid var(--border);
+            color:var(--text-muted);
+            font-size:13px;
+            max-width:1080px;
+            margin:0 auto;
         }
     </style>
 </head>
@@ -55,13 +128,12 @@
     <a href="landing.html" class="brand">
         <span class="brand-dot" aria-hidden="true"></span>
         <span>SmartCard</span>
-        <span class="brand-badge">V2</span>
     </a>
 
     <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="landing.html" class="nav-link active">Home</a>
-        <a href="index.html" class="nav-link">Live Demo Card</a>
-        <a href="circles.html" class="nav-link">Circles &amp; Team</a>
+        <a href="landing.html" class="nav-link active">Overview</a>
+        <a href="index.html" class="nav-link">Live Card</a>
+        <a href="circles.html" class="nav-link">Circles</a>
         <a href="wifi.html" class="nav-link">Wi-Fi Pass</a>
         <a href="studio.html" class="nav-link">Studio</a>
     </nav>
@@ -74,63 +146,81 @@
 </header>
 
 <main class="workspace">
-    <div class="page-shell">
+    <section class="apple-hero">
+        <div class="apple-eyebrow">SmartCard Platform</div>
+        <h1 class="apple-title">Identity, redefined.<br>One tap does it all.</h1>
+        <p class="apple-sub">Your digital card, hustle menu, instant Wi-Fi pass, live queues, and zero-trust security—crafted for phones, tablets, and laptops.</p>
+        <div class="apple-cta">
+            <a href="index.html" class="apple-btn-primary">Experience Live Card</a>
+            <a href="studio.html" class="apple-btn-ghost">Open Studio</a>
+        </div>
+    </section>
 
-        <section class="hero">
-            <span class="live-pill"><span class="pulse"></span> Built for Students, Creators &amp; Hustlers</span>
-            <h1>One Smart Tap.<br>Your Identity, Hustle &amp; Network.</h1>
-            <p>Replace paper cards and scattered links with a fast, offline-ready NFC &amp; QR SmartCard. Showcase your hustle rates, share Wi-Fi, run queues, collect leads, and lock private info behind a Vault PIN.</p>
-            <div class="hero-cta">
-                <a href="index.html" class="btn whatsapp">Open Live SmartCard</a>
-                <a href="studio.html" class="btn save">Open Owner Studio</a>
-                <a href="circles.html" class="btn exchange">Explore Circles</a>
+    <section class="bento-grid" aria-label="Platform Highlights">
+        <article class="bento-card bento-7">
+            <div>
+                <div class="bento-kicker">Dynamic Modes</div>
+                <h2>One card. Every situation.</h2>
+                <p>Switch seamlessly between Networking, Business &amp; M-Pesa, Event Check-In, Queue Tickets, Group Changa, and Internship Showcase—without reprinting a single card.</p>
             </div>
-        </section>
+        </article>
 
-        <section class="landing-section">
-            <h2>Everything You Need in One Place</h2>
-            <div class="feature-grid">
-                <div class="studio-card">
-                    <div class="studio-header"><h3>Hustle Menu &amp; Skill Swap</h3><span class="tag">Youth 18–30</span></div>
-                    <p class="muted">List your services with KES prices and open Skill Swaps. Visitors tap any service to order on WhatsApp in 1 click.</p>
-                </div>
-                <div class="studio-card">
-                    <div class="studio-header"><h3>5 Dynamic NFC Modes</h3><span class="tag">Live Sync</span></div>
-                    <p class="muted">Switch between Networking, Business &amp; M-Pesa, Event Check-In, Digital Queue Tickets, and Group Changa without reprinting.</p>
-                </div>
-                <div class="studio-card">
-                    <div class="studio-header"><h3>Zero-Trust Security</h3><span class="tag">Protected</span></div>
-                    <p class="muted">Kill lost or cloned NFC tags remotely, lock sensitive info in a PIN Vault, and unlock Studio with Biometric Passkeys.</p>
-                </div>
-                <div class="studio-card">
-                    <div class="studio-header"><h3>Wi-Fi Pass &amp; Circles</h3><span class="tag">Multi-User</span></div>
-                    <p class="muted">Share your Phone Hotspot or Office Wi-Fi via high-res QR, and join live event networking rooms with classmates or teams.</p>
-                </div>
+        <article class="bento-card bento-5">
+            <div>
+                <div class="bento-kicker">Zero-Trust Security</div>
+                <h2>Protected to the core.</h2>
+                <p>SHA-256 identity fingerprints, Biometric Passkeys, PIN-locked Private Vaults, and instant NFC tag kill-switches keep your identity safe.</p>
             </div>
-        </section>
+        </article>
 
-        <section class="landing-section">
-            <h2>Simple, Transparent Plans</h2>
-            <div class="tier-grid">
-                <div class="tier-box">
-                    <strong>Free Starter</strong>
-                    <span class="tier-price">KES 0</span>
-                    <small>1 SmartCard • Hustle Menu • Offline vCard QR • EN/SW/FR</small>
-                </div>
-                <div class="tier-box active">
-                    <strong>Pro Hustler</strong>
-                    <span class="tier-price">KES 250 / mo</span>
-                    <small>Multi-Persona • White-Label • Pro Analytics • Verified Badge ✓ • Private Vault</small>
-                </div>
-                <div class="tier-box">
-                    <strong>Campus &amp; Teams</strong>
-                    <span class="tier-price">KES 1,200 / mo</span>
-                    <small>10+ Member Cards • Tag Kill-Switch • CRM Webhook Sync • Audit Logs</small>
-                </div>
+        <article class="bento-card bento-4">
+            <div>
+                <div class="bento-kicker">Built for Hustlers</div>
+                <h2>Turn taps into orders.</h2>
+                <p>Interactive price estimator, 50% deposit quotes, numbered #INV receipts, and 1-tap WhatsApp checkout.</p>
             </div>
-        </section>
+        </article>
 
-    </div>
+        <article class="bento-card bento-4">
+            <div>
+                <div class="bento-kicker">Guest Wi-Fi Pass</div>
+                <h2>Scan. Connected.</h2>
+                <p>Store your personal hotspot and office Wi-Fi in one authorized QR pass—no spelling passwords out loud.</p>
+            </div>
+        </article>
+
+        <article class="bento-card bento-4">
+            <div>
+                <div class="bento-kicker">Offline-First</div>
+                <h2>Works anywhere.</h2>
+                <p>Offline vCard QR, cached PWA assets, and 1-click JSON backup ensure you never lose a connection.</p>
+            </div>
+        </article>
+    </section>
+
+    <section class="page-shell" style="max-width:960px; margin-bottom:44px;">
+        <div class="tier-grid">
+            <div class="tier-box">
+                <strong>Starter</strong>
+                <span class="tier-price">KES 0</span>
+                <small>Personal SmartCard • Hustle Estimator • Offline QR • EN / SW / FR</small>
+            </div>
+            <div class="tier-box active">
+                <strong>Pro</strong>
+                <span class="tier-price">KES 250 / mo</span>
+                <small>Multi-Persona • White-Label • Private Vault • Verified Badge ✓</small>
+            </div>
+            <div class="tier-box">
+                <strong>Teams &amp; Campus</strong>
+                <span class="tier-price">KES 1,200 / mo</span>
+                <small>Directory &amp; Circles • Tag Kill-Switch • CRM Sync • Super Admin</small>
+            </div>
+        </div>
+    </section>
+
+    <footer class="landing-footer">
+        <p><strong>Powered by Agabe's Tech</strong> • <a href="admin.html" style="color:var(--text-muted); text-decoration:underline;">System Admin</a></p>
+    </footer>
 </main>
 
 <script src="js/store.js"></script>

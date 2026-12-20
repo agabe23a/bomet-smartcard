@@ -1,15 +1,17 @@
-const CACHE_NAME = "smartcard-v8";
+const CACHE_NAME = "smartcard-v9";
 const ASSETS = [
   "./",
   "./landing.html",
   "./index.html",
   "./studio.html",
+  "./admin.html",
   "./wifi.html",
   "./circles.html",
   "./css/app.css",
   "./js/store.js",
   "./js/card.js",
   "./js/studio.js",
+  "./js/admin.js",
   "./js/wifi.js",
   "./js/circles.js",
   "./favicon.svg",

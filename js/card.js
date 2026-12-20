@@ -6,7 +6,7 @@
             whatsapp: "WhatsApp Me", call: "Call Me", email: "Send Email",
             save: "Save My Contact (.vcf)", exchange: "Share Your Contact Back",
             copy: "Copy Number", wifi: "Guest Wi-Fi", refer: "Refer & Share", review: "Rate / Review", vaultBtn: "🔒 Unlock Private Vault",
-            voice: "Voice Intro", footer: "Powered by SmartCard • Works Offline",
+            voice: "Voice Intro", footer: "Powered by Agabe's Tech",
             slotsHeading: "Book a Quick Slot", docsHeading: "Documents & Links",
             noticeHeading: "Live Updates & Offers", servicesHeading: "Hustle & Services Menu",
             privacyText: "Event Privacy Mode active — direct number hidden",
@@ -20,7 +20,7 @@
             whatsapp: "Nitumie WhatsApp", call: "Nipigie Simu", email: "Tuma Barua Pepe",
             save: "Hifadhi Namba (.vcf)", exchange: "Shiriki Mawasiliano Yako",
             copy: "Nakili Namba", wifi: "Wi-Fi ya Wageni", refer: "Alika & Shiriki", review: "Toa Maoni", vaultBtn: "🔒 Fungua Siri (Vault)",
-            voice: "Sauti Fupi", footer: "Inaendeshwa na SmartCard • Inafanya Kazi Offline",
+            voice: "Sauti Fupi", footer: "Inaendeshwa na Agabe's Tech",
             slotsHeading: "Chagua Muda wa Mazungumzo", docsHeading: "Nyaraka & Viungo",
             noticeHeading: "Taarifa & Ofa Mpya", servicesHeading: "Huduma & Bei",
             privacyText: "Hali ya Faragha imewashwa — namba imefichwa",
@@ -34,7 +34,7 @@
             whatsapp: "Écrire sur WhatsApp", call: "Appeler", email: "Envoyer un Email",
             save: "Enregistrer (.vcf)", exchange: "Partager Votre Contact",
             copy: "Copier Numéro", wifi: "Wi-Fi Invité", refer: "Parrainer & Partager", review: "Noter / Avis", vaultBtn: "🔒 Coffre Privé",
-            voice: "Intro Vocale", footer: "Propulsé par SmartCard • Mode Hors-Ligne",
+            voice: "Intro Vocale", footer: "Propulsé par Agabe's Tech",
             slotsHeading: "Réserver un Créneau", docsHeading: "Documents & Liens",
             noticeHeading: "Actualités & Offres", servicesHeading: "Services & Tarifs",
             privacyText: "Mode Confidentialité actif — numéro masqué",
@@ -79,6 +79,23 @@
 
         document.body.dataset.preset = card.themePreset || "emerald";
         const effectiveMode = applyScheduledMode(card);
+
+        // Super Admin Platform Controls
+        const cfg = state.platformConfig || {};
+        const createBtn = document.getElementById("openOnboardingBtn");
+        if (createBtn) createBtn.hidden = cfg.allowSignups === false;
+        const gBanner = document.getElementById("globalBannerBox");
+        if (cfg.maintenanceMode) {
+            gBanner.hidden = false;
+            gBanner.textContent = "🛠️ System Maintenance in progress. Some actions are paused.";
+            document.querySelector(".buttons").hidden = true;
+        } else if (cfg.globalBanner) {
+            gBanner.hidden = false;
+            gBanner.textContent = `📢 ${cfg.globalBanner}`;
+            document.querySelector(".buttons").hidden = false;
+        } else {
+            gBanner.hidden = true;
+        }
 
         // Persona Switcher ("Switch Hat")
         document.getElementById("personaBar").innerHTML = state.cards
