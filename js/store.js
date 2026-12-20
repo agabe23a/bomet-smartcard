@@ -148,9 +148,21 @@
             const raw = localStorage.getItem(STORAGE_KEY);
             if (!raw) return clone(DEFAULT_STATE);
             const parsed = JSON.parse(raw);
+            const mergedCards = Array.isArray(parsed.cards) && parsed.cards.length
+                ? parsed.cards.map((c, idx) => ({
+                    ...clone(DEFAULT_STATE.cards[idx] || DEFAULT_STATE.cards[0]),
+                    ...c,
+                    skills: Array.isArray(c.skills) ? c.skills : clone(DEFAULT_STATE.cards[0].skills),
+                    services: Array.isArray(c.services) ? c.services : clone(DEFAULT_STATE.cards[0].services)
+                }))
+                : clone(DEFAULT_STATE.cards);
             return {
                 ...clone(DEFAULT_STATE),
                 ...parsed,
+                cards: mergedCards,
+                vault: { ...DEFAULT_STATE.vault, ...(parsed.vault || {}) },
+                nfcTags: Array.isArray(parsed.nfcTags) ? parsed.nfcTags : clone(DEFAULT_STATE.nfcTags),
+                auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs : clone(DEFAULT_STATE.auditLogs),
                 subscription: { ...DEFAULT_STATE.subscription, ...(parsed.subscription || {}) },
                 backend: { ...DEFAULT_STATE.backend, ...(parsed.backend || {}) },
                 stats: {
